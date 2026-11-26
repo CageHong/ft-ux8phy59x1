@@ -266,3 +266,24 @@
    - **顯示中（6 個全數顯示，0 重疊）**：`★ 布拉格城堡`、`★ 查理大橋`、`★ 舊城廣場與天文鐘`（緊貼在自己星號右邊）、`猶太區`、`伏爾塔瓦河遊船`、`佩特任山纜車`。
    - **被藏起的標籤（0 個）**：無。
    - **截圖路徑**：`/Users/shihsiou/.gemini/antigravity/brain/83513358-ccad-492c-a378-ea0bc7fe053b/browser_evidence/b36d3ac6-d578-4c93-be16-170bb32b8ca8/final_step_110.png`
+
+---
+
+### 第四輪修改
+
+#### 1. 修改了什麼
+- 在 `js/app.js` 的 `handleRoute`（`place` 分支）中：
+  - **有 `attractions` 的地點**：改用 `focusMapBounds(attrBounds, [36, 36])`，以該地點全部景點的座標範圍（`L.latLngBounds`）決定視野與縮放，並在手機版自動將底部卡片遮擋高度計入 `paddingBottomRight`，讓所有景點（從最西側的「★ 布拉格城堡」到最東側的「★ 舊城廣場與天文鐘」）都完整落在卡片上方可見的地圖區域內。**資料檔 `data/places.json` 裡的 `zoom` 欄位，在有景點的地點不再用來決定縮放。**
+  - **沒有 `attractions` 的地點**（如維也納、布拉格機場等「內容準備中」地點）：維持使用 `focusMapPoint(place.lat, place.lng, targetZoom)`（讀取 `place.zoom || 13`）。
+
+#### 2. 布拉格城市層截圖與標籤顯隱清單（390px 與 1280px）
+1. **`390×844` 布拉格城市層（`#/praha`）**：
+   - **全部 6 個景點標記皆在卡片上方可見地圖區域內**（最西側「★ 布拉格城堡」星號於 `x=42..68`、最東側「★ 舊城廣場與天文鐘」星號於 `x=323..349`）。
+   - **顯示中（6 個全數顯示，標籤對標籤 0 重疊）**：`★ 布拉格城堡`、`★ 查理大橋`、`★ 舊城廣場與天文鐘`、`猶太區`、`伏爾塔瓦河遊船`、`佩特任山纜車`。
+   - **被藏起的標籤（0 個）**：無。
+   - **截圖路徑**：`/Users/shihsiou/.gemini/antigravity/brain/83513358-ccad-492c-a378-ea0bc7fe053b/browser_evidence/b36d3ac6-d578-4c93-be16-170bb32b8ca8/final_step_116.png`
+2. **`1280×800` 布拉格城市層（`#/praha`）**：
+   - **全部 6 個景點標記與標籤皆在左側可見地圖區域內**，且 6 個標籤全部排在各自標記的第一順位（正右方）。
+   - **顯示中（6 個全數顯示，0 重疊）**：`★ 布拉格城堡`、`★ 查理大橋`、`★ 舊城廣場與天文鐘`、`猶太區`、`伏爾塔瓦河遊船`、`佩特任山纜車`。
+   - **被藏起的標籤（0 個）**：無。
+   - **截圖路徑**：`/Users/shihsiou/.gemini/antigravity/brain/83513358-ccad-492c-a378-ea0bc7fe053b/browser_evidence/b36d3ac6-d578-4c93-be16-170bb32b8ca8/final_step_121.png`

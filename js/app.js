@@ -1038,21 +1038,23 @@ function handleRoute() {
     }
     lastNonListHash = `#/${place.id}`;
 
-    const targetZoom = typeof place.zoom === "number" ? place.zoom : 13;
     if (Array.isArray(place.attractions) && place.attractions.length > 0) {
-      /* 進到有景點的城市層：把全區地點標記藏起來，避免城市圓點蓋住鄰近景點，圖例切換為城市景點圖例 */
+      /* 進到有景點的城市層：把全區地點標記藏起來，圖例切換為城市景點圖例，並以 focusMapBounds 框住該地點全部景點 */
       hidePlaceMarkersLayer();
       renderMapLegend("city");
       renderAttractionMarkers(place, null);
       renderCityCard(place);
+      const attrBounds = L.latLngBounds(place.attractions.map(a => [a.lat, a.lng]));
+      focusMapBounds(attrBounds, [36, 36]);
     } else {
-      /* 尚無景點的「內容準備中」地點：保留該地點在全區圖層的位置顯示 */
+      /* 尚無景點的「內容準備中」地點：保留該地點在全區圖層的位置顯示，維持 focusMapPoint */
       clearAttractionMarkers();
       showPlaceMarkersLayer();
       renderMapLegend("overview");
       renderPreparingCard(place);
+      const targetZoom = typeof place.zoom === "number" ? place.zoom : 13;
+      focusMapPoint(place.lat, place.lng, targetZoom);
     }
-    focusMapPoint(place.lat, place.lng, targetZoom);
     return;
   }
 
