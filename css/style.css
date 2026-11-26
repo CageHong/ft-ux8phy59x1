@@ -1066,7 +1066,6 @@ body {
 }
 
 /* 常駐地名標籤與景點標籤（手機 14px，電腦 15px；主要城市反白粗體、字級一致） */
-/* pointer-events: none 讓被 ★ 標籤蓋住的一般景點圓點仍可點擊進入景點卡（D39） */
 .place-label,
 .attr-label {
   position: absolute;
@@ -1082,7 +1081,7 @@ body {
   font-weight: 600;
   line-height: 1.25;
   box-shadow: 0 1px 3px var(--color-shadow);
-  pointer-events: none;
+  pointer-events: auto;
   transform: translate(var(--label-dx, 0.75rem), var(--label-dy, -50%));
 }
 

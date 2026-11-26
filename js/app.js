@@ -747,9 +747,10 @@ function renderAttractionMarkers(place, activeAttractionId = null) {
       iconAnchor: [13, 13]
     });
 
+    /* 疊放順序（D39）：查看中 (900) > 一般／已加入 (500) > ★ (200)，讓被 ★ 標籤蓋住的一般景點圓點疊在 ★ 標籤上面且可直接點擊 */
     const marker = L.marker([attr.lat, attr.lng], {
       icon,
-      zIndexOffset: isActive ? 900 : (isImportant ? 500 : 200)
+      zIndexOffset: isActive ? 900 : (isImportant ? 200 : 500)
     });
 
     marker.on("click", () => {
