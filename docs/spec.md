@@ -50,10 +50,14 @@ Siou 提供；交付方式之後定（目標：放進資料夾照規則命名即
 - 卡片位置：手機從下方滑出蓋半個畫面；電腦在側欄
 - 想去列表存在瀏覽器（localStorage）；只有 Siou 從 Google 試算表看到全部人的選擇
 
-## 4. 視覺（暫定，以比較稿結果為準）
+## 4. 視覺（D31，比較稿 `prototypes/visual-comparison.html`）
 - 參考 TT 設計變數（兩層：色票／語意），風格獨立
 - 字型：系統無襯線，不載入字型檔；Georgia 只用於英文地名
-- 配色草案、重要景點標記、底圖：見任務卡 `visual-comparison`
+- 底圖：OpenStreetMap 標準圖磚 `https://tile.openstreetmap.org/{z}/{x}/{y}.png`，不加濾鏡；右下角標示 `© OpenStreetMap contributors`；遵守 OSM Tile Usage Policy（https://operations.osmfoundation.org/policies/tiles/）
+- 配色（B1）：頁面底色 #f5f2ea、卡片底色 #fbf6ea、主要文字 #231f1a、次要文字 #5f5649、想去按鈕 #ab452b 底白字、已加入 #e2cfc6 底主要文字色
+- 地圖標記（B1）：主要城市 #7a3b2b、次要城市 #75675b、郊外 #6c7a3a、機場 #4b4a9e
+- 重要景點（C1）：名稱前加 ★
+- 版型：手機（D1）卡片從下方滑出、頂端有拖曳把手、「上一層」與麵包屑；電腦（D2）左側地圖、右側 380px 側欄
 
 ## 5. 技術
 - 純靜態 HTML／CSS／JS；Leaflet＋點陣圖磚（底圖由比較稿決定）
