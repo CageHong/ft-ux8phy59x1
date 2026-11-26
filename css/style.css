@@ -662,6 +662,117 @@ body {
   font-weight: 700;
 }
 
+.theme-tag {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-marker-major);
+  background-color: var(--color-badge-bg);
+  border: 1px solid var(--color-marker-major);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.theme-notice {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-page);
+  border: 1px solid var(--color-border-subtle);
+  border-left: 3px solid var(--color-marker-major);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* 景點卡「包含」子項目區塊（D34） */
+.includes-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background-color: var(--color-bg-page);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+
+.includes-title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.includes-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.include-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-card);
+  padding: var(--space-1) var(--space-2);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.include-item.is-selected {
+  background-color: var(--color-btn-added-bg);
+  border-color: var(--color-marker-major);
+}
+
+.include-select-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: transparent;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  padding: var(--space-1) 0;
+}
+
+.include-pin-indicator {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-marker-major);
+  background-color: transparent;
+  flex-shrink: 0;
+}
+
+.include-item.is-selected .include-pin-indicator {
+  background-color: var(--color-surface-white);
+  box-shadow: 0 0 0 1.5px var(--color-marker-major);
+}
+
+.include-name-text {
+  line-height: 1.35;
+}
+
+.include-item.is-selected .include-name-text {
+  font-weight: 700;
+}
+
+.subitem-gmaps-link {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-marker-major);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: var(--space-1);
+}
+
 .spot-right-meta {
   display: inline-flex;
   align-items: center;
@@ -887,13 +998,15 @@ body {
    7. 地圖標記與常駐標籤（尺寸分級、飛機 inline SVG、字級放大、防重疊與隱藏）
    ========================================================================== */
 .place-marker-icon,
-.attraction-marker-icon {
+.attraction-marker-icon,
+.subitem-marker-icon {
   background: transparent;
   border: none;
 }
 
 .place-pin-wrap,
-.attr-pin-wrap {
+.attr-pin-wrap,
+.subitem-pin-wrap {
   position: relative;
   width: 1.625rem;
   height: 1.625rem;
@@ -1061,4 +1174,20 @@ body {
 /* 當前選中查看的景點 */
 .attr-pin-wrap.is-active .attr-pin {
   transform: scale(1.22);
+}
+
+/* 子項目標記（D34）：比一般景點小、樣式明顯不同的 --color-marker-major 空心圓（內部無實心點） */
+.subitem-pin {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-card);
+  border: 2.5px solid var(--color-marker-major);
+  box-shadow: 0 0 0 1.5px var(--color-surface-white), 0 1px 4px var(--color-shadow);
+}
+
+.attr-label.is-subitem {
+  border-width: 1.5px;
+  border-style: dashed;
+  border-color: var(--color-marker-major);
 }

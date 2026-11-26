@@ -33,9 +33,21 @@ let map = null;
 let allPlacesBounds = null;
 let placeMarkersLayer = null;
 let attractionMarkersLayer = null;
+let subitemMarker = null;
+let activeSubitemData = null; // { placeId, attractionId, index, subitem }
 let currentAttractionPlaceId = null;
-let currentFocusTarget = null; // { lat, lng, zoom } 供手機半開/全開切換重新對齊
+let currentFocusTarget = null; // { lat, lng, zoom } 或 { type: "bounds", bounds, extraPadding }
 let lastNonListHash = "#/";
+
+function hasValidCoords(obj) {
+  return Boolean(
+    obj &&
+    typeof obj.lat === "number" &&
+    Number.isFinite(obj.lat) &&
+    typeof obj.lng === "number" &&
+    Number.isFinite(obj.lng)
+  );
+}
 
 /* ==========================================================================
    1. localStorage 想去列表管理
@@ -173,6 +185,41 @@ function runCollisionFreeLabelLayout(items) {
   const visibleBottom = Math.max(120, mapH - occlusion - 6);
 
   const placedLabelRects = [];
+  /* 右上角「想去列表（n）」與左上角 Leaflet 縮放控制項也列為障礙區，避免標籤被浮動按鈕蓋住 */
+  const uiControlObstacles = [];
+  const mapEl = map.getContainer();
+  const mapClientRect = mapEl ? mapEl.getBoundingClientRect() : null;
+  if (mapClientRect) {
+    [".wishlist-fab", ".leaflet-control-zoom"].forEach(sel => {
+      const ctrlEl = document.querySelector(sel);
+      if (ctrlEl) {
+        const cr = ctrlEl.getBoundingClientRect();
+        if (cr.width > 0 && cr.height > 0) {
+          uiControlObstacles.push({
+            left: cr.left - mapClientRect.left,
+            right: cr.right - mapClientRect.left,
+            top: cr.top - mapClientRect.top,
+            bottom: cr.bottom - mapClientRect.top
+          });
+        }
+      }
+    });
+  }
+
+  /* 把畫面上所有標記的圓點（含沒顯示標籤的標記）也當成障礙物 */
+  const allPinObstacles = items.map(item => {
+    const r = item.pinRadius || 7;
+    return {
+      item,
+      rect: {
+        left: item.pt.x - r,
+        right: item.pt.x + r,
+        top: item.pt.y - r,
+        bottom: item.pt.y + r
+      }
+    };
+  });
+
   /* 標籤最近邊緣距離標記邊緣固定 4px（不超過 6px），斜角為 3px（對角距離約 4.2px <= 6px） */
   const CARDINAL_GAP = 4;
   const DIAGONAL_GAP = 3;
@@ -216,7 +263,28 @@ function runCollisionFreeLabelLayout(items) {
         continue;
       }
 
-      /* 硬性零重疊檢查：標籤之間絕對不能重疊（圓點重疊沒關係） */
+      /* 0. 檢查是否與左上角縮放按鈕或右上角「想去列表」浮動按鈕重疊 */
+      let hasUiOverlap = false;
+      for (const uiObs of uiControlObstacles) {
+        if (rectsOverlap(rect, uiObs, 2)) {
+          hasUiOverlap = true;
+          break;
+        }
+      }
+      if (hasUiOverlap) continue;
+
+      /* 1. 檢查是否蓋住任何其他標記的圓點（含最終沒顯示標籤的標記） */
+      let hasPinOverlap = false;
+      for (const pinObs of allPinObstacles) {
+        if (pinObs.item === item) continue;
+        if (rectsOverlap(rect, pinObs.rect, 2)) {
+          hasPinOverlap = true;
+          break;
+        }
+      }
+      if (hasPinOverlap) continue;
+
+      /* 2. 硬性零重疊檢查：標籤之間絕對不能重疊 */
       let hasLabelOverlap = false;
       for (const placed of placedLabelRects) {
         if (rectsOverlap(rect, placed, 2)) {
@@ -257,7 +325,7 @@ function updateMapLabelsLayout() {
       const placeId = wrap.getAttribute("data-place-id");
       const place = placeMap.get(placeId);
       const labelEl = wrap.querySelector(".place-label");
-      if (!place || !labelEl) return;
+      if (!place || !labelEl || !hasValidCoords(place)) return;
 
       const pt = map.latLngToContainerPoint([place.lat, place.lng]);
       const w = labelEl.offsetWidth || 56;
@@ -283,9 +351,10 @@ function updateMapLabelsLayout() {
     runCollisionFreeLabelLayout(items);
   }
 
-  /* 2. 城市內景點標籤（當進入城市或景點層時） */
+  /* 2. 城市內景點與子項目標籤（當進入城市或景點層時） */
   const attrWraps = Array.from(document.querySelectorAll(".attr-pin-wrap"));
-  if (attrWraps.length > 0 && currentAttractionPlaceId) {
+  const subitemWrap = document.querySelector(".subitem-pin-wrap");
+  if ((attrWraps.length > 0 || subitemWrap) && currentAttractionPlaceId) {
     const place = placeMap.get(currentAttractionPlaceId);
     if (!place || !Array.isArray(place.attractions)) return;
 
@@ -295,11 +364,31 @@ function updateMapLabelsLayout() {
 
     const items = [];
 
+    if (subitemWrap && activeSubitemData && hasValidCoords(activeSubitemData.subitem)) {
+      const labelEl = subitemWrap.querySelector(".attr-label");
+      if (labelEl) {
+        const pt = map.latLngToContainerPoint([
+          activeSubitemData.subitem.lat,
+          activeSubitemData.subitem.lng
+        ]);
+        const w = labelEl.offsetWidth || 64;
+        const h = labelEl.offsetHeight || 22;
+        items.push({
+          priority: -1,
+          pt,
+          w,
+          h,
+          pinRadius: 6,
+          labelEl
+        });
+      }
+    }
+
     attrWraps.forEach(wrap => {
       const attrId = wrap.getAttribute("data-attr-id");
       const attr = place.attractions.find(a => a.id === attrId);
       const labelEl = wrap.querySelector(".attr-label");
-      if (!attr || !labelEl) return;
+      if (!attr || !labelEl || attr.theme || !hasValidCoords(attr)) return;
 
       const pt = map.latLngToContainerPoint([attr.lat, attr.lng]);
       const w = labelEl.offsetWidth || 72;
@@ -430,6 +519,7 @@ function buildPlaceMarkers() {
   const zOffsetByType = { major: 600, minor: 400, countryside: 300, airport: 100 };
 
   placesData.forEach(place => {
+    if (!hasValidCoords(place)) return;
     const isAirport = place.type === "airport";
     const isMajor = place.type === "major";
     /* 機場常駐標籤只顯示 nameLocal（如 PRG），其餘顯示中文名稱 */
@@ -465,7 +555,51 @@ function buildPlaceMarkers() {
   requestAnimationFrame(updateMapLabelsLayout);
 }
 
+function clearSubitemMarker() {
+  if (subitemMarker && map) {
+    if (map.hasLayer(subitemMarker)) {
+      map.removeLayer(subitemMarker);
+    }
+  }
+  subitemMarker = null;
+  activeSubitemData = null;
+  requestAnimationFrame(updateMapLabelsLayout);
+}
+
+function renderSubitemMarker(place, attraction, index, sub) {
+  if (!map || !hasValidCoords(sub)) return;
+  if (subitemMarker && map.hasLayer(subitemMarker)) {
+    map.removeLayer(subitemMarker);
+  }
+  activeSubitemData = {
+    placeId: place.id,
+    attractionId: attraction.id,
+    index,
+    subitem: sub
+  };
+
+  const icon = L.divIcon({
+    className: "subitem-marker-icon",
+    html: `
+      <div class="subitem-pin-wrap" data-subitem-index="${escapeHtml(String(index))}">
+        <div class="subitem-pin"></div>
+        <span class="attr-label is-subitem">${escapeHtml(sub.name)}</span>
+      </div>
+    `,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13]
+  });
+
+  subitemMarker = L.marker([sub.lat, sub.lng], {
+    icon,
+    zIndexOffset: 1000
+  }).addTo(map);
+
+  requestAnimationFrame(updateMapLabelsLayout);
+}
+
 function clearAttractionMarkers() {
+  clearSubitemMarker();
   if (attractionMarkersLayer) {
     attractionMarkersLayer.clearLayers();
   }
@@ -489,6 +623,9 @@ function renderAttractionMarkers(place, activeAttractionId = null) {
   const wishlistSet = new Set(getWishlistItems());
 
   place.attractions.forEach(attr => {
+    /* 主題項目（theme: true）或無座標景點不在地圖上畫標記 */
+    if (attr.theme || !hasValidCoords(attr)) return;
+
     const isImportant = Boolean(attr.important);
     const isAdded = wishlistSet.has(attr.id);
     const isActive = attr.id === activeAttractionId;
@@ -535,6 +672,88 @@ function renderAttractionMarkers(place, activeAttractionId = null) {
   });
 
   requestAnimationFrame(updateMapLabelsLayout);
+}
+
+function focusAttractionDefaultView(place, attraction) {
+  if (!map || !attraction) return;
+  if (!attraction.theme && hasValidCoords(attraction)) {
+    focusMapPoint(attraction.lat, attraction.lng, 16);
+    return;
+  }
+  /* 主題項目（或無自身座標景點）：框住全部有座標的子項目範圍，但不畫子項目標記 */
+  const validSubs = Array.isArray(attraction.includes)
+    ? attraction.includes.filter(s => hasValidCoords(s))
+    : [];
+  if (validSubs.length >= 2) {
+    const subBounds = L.latLngBounds(validSubs.map(s => [s.lat, s.lng]));
+    focusMapBounds(subBounds, [36, 36]);
+  } else if (validSubs.length === 1) {
+    focusMapPoint(validSubs[0].lat, validSubs[0].lng, 15);
+  } else if (hasValidCoords(place)) {
+    focusMapPoint(place.lat, place.lng, typeof place.zoom === "number" ? place.zoom : 13);
+  }
+}
+
+function selectSubitem(place, attraction, index) {
+  const includes = Array.isArray(attraction.includes) ? attraction.includes : [];
+  const sub = includes[index];
+  if (!sub) return;
+
+  const isSameSelected = Boolean(
+    activeSubitemData &&
+    activeSubitemData.placeId === place.id &&
+    activeSubitemData.attractionId === attraction.id &&
+    activeSubitemData.index === index
+  );
+
+  const itemEls = document.querySelectorAll(".include-item[data-subitem-index]");
+
+  if (isSameSelected) {
+    /* 再點同一列：收起該子項目標記，並恢復景點卡預設視野 */
+    clearSubitemMarker();
+    itemEls.forEach(el => {
+      el.classList.remove("is-selected");
+      const btn = el.querySelector(".include-select-btn");
+      if (btn) btn.setAttribute("aria-pressed", "false");
+    });
+    focusAttractionDefaultView(place, attraction);
+    return;
+  }
+
+  /* 點選某個子項目 */
+  itemEls.forEach(el => {
+    const idx = Number(el.getAttribute("data-subitem-index"));
+    const selected = idx === index;
+    el.classList.toggle("is-selected", selected);
+    const btn = el.querySelector(".include-select-btn");
+    if (btn) btn.setAttribute("aria-pressed", selected ? "true" : "false");
+  });
+
+  if (!hasValidCoords(sub)) {
+    clearSubitemMarker();
+    return;
+  }
+
+  renderSubitemMarker(place, attraction, index, sub);
+
+  if (attraction.theme || !hasValidCoords(attraction)) {
+    /* 主題項目的子項目：維持框住全部子項目的範圍，只加上選中那一處的標記，不拉近到單一處 */
+    focusAttractionDefaultView(place, attraction);
+  } else {
+    /* 一般景點的子項目：若座標與母景點相同則用 focusMapPoint，否則用 focusMapBounds 讓它和母景點都在畫面內 */
+    const sameCoords =
+      Math.abs(attraction.lat - sub.lat) < 1e-5 &&
+      Math.abs(attraction.lng - sub.lng) < 1e-5;
+    if (sameCoords) {
+      focusMapPoint(sub.lat, sub.lng, 16);
+    } else {
+      const pairBounds = L.latLngBounds([
+        [attraction.lat, attraction.lng],
+        [sub.lat, sub.lng]
+      ]);
+      focusMapBounds(pairBounds, [48, 48]);
+    }
+  }
 }
 
 function refreshAttractionMarkersState() {
@@ -718,6 +937,7 @@ function renderCityCard(place) {
   const groupsHtml = grouped.map(group => {
     const listHtml = group.items.map(attr => {
       const starHtml = attr.important ? `<span class="c1-star">★</span>` : "";
+      const themeHtml = attr.theme ? `<span class="theme-tag">主題</span>` : "";
       const addedHtml = wishlistSet.has(attr.id)
         ? `<span class="added-indicator">✓ 已加入</span>`
         : "";
@@ -728,7 +948,7 @@ function renderCityCard(place) {
       return `
         <li class="spot-item">
           <a class="spot-link" href="#/${escapeHtml(place.id)}/${escapeHtml(attr.id)}">
-            <span class="spot-name-wrap">${starHtml}<span>${escapeHtml(attr.name)}</span></span>
+            <span class="spot-name-wrap">${starHtml}<span>${escapeHtml(attr.name)}</span>${themeHtml}</span>
             <span class="spot-right-meta">${addedHtml}${effortHtml}</span>
           </a>
         </li>
@@ -786,7 +1006,56 @@ function renderAttractionCard(place, attraction) {
     ? ` <span class="en-place">${escapeHtml(attraction.nameLocal)}</span>`
     : "";
   const starHtml = attraction.important ? `<span class="c1-star">★ </span>` : "";
-  const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(attraction.lat)},${encodeURIComponent(attraction.lng)}`;
+  const themeTagHtml = attraction.theme ? `<span class="theme-tag">主題</span>` : "";
+
+  /* 主題項目說明文字（D35） */
+  const themeNoticeHtml = attraction.theme
+    ? `<p class="theme-notice">選這項表示想做這件事，去哪一處之後再決定</p>`
+    : "";
+
+  /* 子項目（D34）：標題「包含」，每列中文名＋當地名稱（.en-place），旁有小的「地圖 ↗」連結 */
+  let includesHtml = "";
+  if (Array.isArray(attraction.includes) && attraction.includes.length > 0) {
+    const itemsHtml = attraction.includes.map((sub, idx) => {
+      const subLocalHtml = sub.nameLocal
+        ? ` <span class="en-place">${escapeHtml(sub.nameLocal)}</span>`
+        : "";
+      const subGmapsHtml = hasValidCoords(sub)
+        ? `<a class="subitem-gmaps-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sub.lat)},${encodeURIComponent(sub.lng)}" target="_blank" rel="noopener noreferrer">地圖 ↗</a>`
+        : "";
+
+      return `
+        <li class="include-item" data-subitem-index="${idx}">
+          <button type="button" class="include-select-btn" data-subitem-btn="${idx}" aria-pressed="false">
+            <span class="include-pin-indicator" aria-hidden="true"></span>
+            <span class="include-name-text">${escapeHtml(sub.name)}${subLocalHtml}</span>
+          </button>
+          ${subGmapsHtml}
+        </li>
+      `;
+    }).join("");
+
+    includesHtml = `
+      <div class="includes-box">
+        <div class="includes-title">包含</div>
+        <ul class="includes-list">${itemsHtml}</ul>
+      </div>
+    `;
+  }
+
+  /* 主題項目或無座標景點沒有整體的 Google 地圖連結 */
+  let gmapsBlockHtml = "";
+  if (!attraction.theme && hasValidCoords(attraction)) {
+    const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(attraction.lat)},${encodeURIComponent(attraction.lng)}`;
+    gmapsBlockHtml = `
+      <div>
+        <a class="gmaps-link" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">
+          在 Google 地圖開啟 ↗
+        </a>
+      </div>
+    `;
+  }
+
   const inWishlist = isAttractionInWishlist(attraction.id);
 
   const contentEl = document.getElementById("panel-content");
@@ -794,8 +1063,11 @@ function renderAttractionCard(place, attraction) {
     ${renderPhotoHtml(attraction.photo, attraction.name)}
     <div class="card-title-row">
       <h1 class="card-title">${starHtml}${escapeHtml(attraction.name)}${localHtml}</h1>
+      ${themeTagHtml}
     </div>
     ${attraction.intro ? `<p class="card-summary">${escapeHtml(attraction.intro)}</p>` : ""}
+    ${themeNoticeHtml}
+    ${includesHtml}
     <div class="detail-table">
       <div class="detail-row">
         <span class="detail-label">票價</span>
@@ -810,16 +1082,21 @@ function renderAttractionCard(place, attraction) {
         <span class="detail-value"><span class="effort-tag">${escapeHtml(attraction.effort || "—")}</span></span>
       </div>
     </div>
-    <div>
-      <a class="gmaps-link" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">
-        在 Google 地圖開啟 ↗
-      </a>
-    </div>
+    ${gmapsBlockHtml}
     <button type="button" id="btn-want-toggle" class="btn-want-toggle ${inWishlist ? "state-added" : "state-default"}">
       ${inWishlist ? "✓ 已加入（再按一次移除）" : "〔這個想去〕"}
     </button>
   `;
   contentEl.scrollTop = 0;
+
+  contentEl.querySelectorAll("[data-subitem-btn]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.getAttribute("data-subitem-btn"));
+      if (Number.isInteger(idx)) {
+        selectSubitem(place, attraction, idx);
+      }
+    });
+  });
 
   const wantBtn = document.getElementById("btn-want-toggle");
   if (wantBtn) {
@@ -1025,6 +1302,7 @@ function handleRoute() {
   }
 
   if (route.view === "list") {
+    clearSubitemMarker();
     renderWishlistPanel();
     realignCurrentFocusTarget();
     return;
@@ -1037,23 +1315,32 @@ function handleRoute() {
       return;
     }
     lastNonListHash = `#/${place.id}`;
+    clearSubitemMarker();
 
     if (Array.isArray(place.attractions) && place.attractions.length > 0) {
-      /* 進到有景點的城市層：把全區地點標記藏起來，圖例切換為城市景點圖例，並以 focusMapBounds 框住該地點全部景點 */
+      /* 進到有景點的城市層：把全區地點標記藏起來，圖例切換為城市景點圖例，並以 focusMapBounds 框住該地點全部有座標的非主題景點 */
       hidePlaceMarkersLayer();
       renderMapLegend("city");
       renderAttractionMarkers(place, null);
       renderCityCard(place);
-      const attrBounds = L.latLngBounds(place.attractions.map(a => [a.lat, a.lng]));
-      focusMapBounds(attrBounds, [36, 36]);
+      const validAttrs = place.attractions.filter(a => !a.theme && hasValidCoords(a));
+      if (validAttrs.length > 0) {
+        const attrBounds = L.latLngBounds(validAttrs.map(a => [a.lat, a.lng]));
+        focusMapBounds(attrBounds, [36, 36]);
+      } else if (hasValidCoords(place)) {
+        const targetZoom = typeof place.zoom === "number" ? place.zoom : 13;
+        focusMapPoint(place.lat, place.lng, targetZoom);
+      }
     } else {
       /* 尚無景點的「內容準備中」地點：保留該地點在全區圖層的位置顯示，維持 focusMapPoint */
       clearAttractionMarkers();
       showPlaceMarkersLayer();
       renderMapLegend("overview");
       renderPreparingCard(place);
-      const targetZoom = typeof place.zoom === "number" ? place.zoom : 13;
-      focusMapPoint(place.lat, place.lng, targetZoom);
+      if (hasValidCoords(place)) {
+        const targetZoom = typeof place.zoom === "number" ? place.zoom : 13;
+        focusMapPoint(place.lat, place.lng, targetZoom);
+      }
     }
     return;
   }
@@ -1070,13 +1357,14 @@ function handleRoute() {
       return;
     }
     lastNonListHash = `#/${place.id}/${attraction.id}`;
+    clearSubitemMarker();
 
     /* 進到景點層：把全區地點標記藏起來，圖例顯示城市景點圖例 */
     hidePlaceMarkersLayer();
     renderMapLegend("city");
     renderAttractionMarkers(place, attraction.id);
     renderAttractionCard(place, attraction);
-    focusMapPoint(attraction.lat, attraction.lng, 16);
+    focusAttractionDefaultView(place, attraction);
   }
 }
 
@@ -1171,7 +1459,10 @@ async function initApp() {
       }
     });
 
-    allPlacesBounds = L.latLngBounds(placesData.map(p => [p.lat, p.lng]));
+    const validPlaces = placesData.filter(p => hasValidCoords(p));
+    allPlacesBounds = validPlaces.length > 0
+      ? L.latLngBounds(validPlaces.map(p => [p.lat, p.lng]))
+      : null;
     buildPlaceMarkers();
     updateWishlistBadge();
     handleRoute();
