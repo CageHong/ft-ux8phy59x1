@@ -1,5 +1,5 @@
 {
-  "_note": "內容資料由 Claude 整理。2026-11-26 版只有布拉格是完整資料（用來跑通三層結構）；票價、開放時間是草稿，上線前會核對。",
+  "_note": "內容資料由 Claude 整理。12 個地點 80 項景點已寫入（2026-11-26）：布拉格依 Perplexity＋官網抽查；其他依 AG 查詢結果，每地點抽查 2～4 項官網。價格為 2026 年；座標與部分票價（如黑森林邦票、國會大廈、遊船）上線前再核對。",
   "places": [
     {
       "id": "praha",
@@ -13,23 +13,111 @@
       "nights": "建議 3 晚",
       "direct": "台灣直飛（華航、星宇）",
       "transport": [
-        { "to": "維也納", "mode": "火車", "time": "約 4 小時" },
-        { "to": "庫倫洛夫", "mode": "巴士", "time": "約 3 小時" }
+        {
+          "to": "維也納",
+          "mode": "火車",
+          "time": "約 4 小時"
+        },
+        {
+          "to": "庫倫洛夫",
+          "mode": "巴士",
+          "time": "約 3 小時"
+        }
       ],
       "photo": null,
       "attractions": [
+        {
+          "id": "old-town-square",
+          "name": "老城廣場與天文鐘",
+          "nameLocal": "Staroměstské náměstí",
+          "category": "地標與廣場",
+          "important": true,
+          "lat": 50.0876,
+          "lng": 14.4209,
+          "intro": "布拉格的中心廣場，天文鐘建於 1410 年，整點有使徒人偶出場。可以搭電梯上舊市政廳塔樓看紅屋頂。",
+          "price": "廣場免費；塔樓 350 克朗，電梯另加 100",
+          "hours": "廣場全天；報時 8:00–23:00 整點；塔樓 9:00–20:00，不用預約",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "舊市政廳塔樓",
+              "nameLocal": "Věž Staroměstské radnice",
+              "lat": 50.087,
+              "lng": 14.4207
+            },
+            {
+              "name": "泰恩教堂",
+              "nameLocal": "Chrám Matky Boží před Týnem",
+              "lat": 50.0875,
+              "lng": 14.4223
+            },
+            {
+              "name": "舊城聖尼古拉教堂",
+              "nameLocal": "Kostel sv. Mikuláše",
+              "lat": 50.0882,
+              "lng": 14.4194
+            },
+            {
+              "name": "哈維爾市集",
+              "nameLocal": "Havelské tržiště",
+              "lat": 50.0849,
+              "lng": 14.4212
+            }
+          ],
+          "photo": null
+        },
         {
           "id": "prague-castle",
           "name": "布拉格城堡",
           "nameLocal": "Pražský hrad",
           "category": "宮殿城堡",
           "important": true,
-          "lat": 50.0909,
+          "lat": 50.0907,
           "lng": 14.4005,
-          "intro": "世界最大的古城堡建築群之一，包含聖維特大教堂、舊皇宮和黃金巷。",
-          "price": "城堡區免費進入；參觀路線約 450 克朗",
-          "hours": "建築內部約 9:00–17:00，不用預約",
+          "intro": "9 世紀起是波希米亞國王與總統的所在地。一張票含四棟建築，兩天內有效，可以分兩次看。",
+          "price": "庭院免費；四棟建築聯票 450 克朗",
+          "hours": "建築 9:00–17:00（教堂週日 12:00 起），不用預約",
           "effort": "較累",
+          "includes": [
+            {
+              "name": "聖維特主教座堂",
+              "nameLocal": "Katedrála sv. Víta",
+              "lat": 50.0909,
+              "lng": 14.4005
+            },
+            {
+              "name": "舊皇宮",
+              "nameLocal": "Starý královský palác",
+              "lat": 50.0904,
+              "lng": 14.4013
+            },
+            {
+              "name": "黃金巷",
+              "nameLocal": "Zlatá ulička",
+              "lat": 50.092,
+              "lng": 14.4037
+            },
+            {
+              "name": "聖喬治大殿",
+              "nameLocal": "Bazilika sv. Jiří",
+              "lat": 50.0909,
+              "lng": 14.4025
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "hradcany-square",
+          "name": "城堡廣場",
+          "nameLocal": "Hradčanské náměstí",
+          "category": "地標與廣場",
+          "important": true,
+          "lat": 50.0893,
+          "lng": 14.3966,
+          "intro": "城堡大門前的廣場，四周都是貴族宮殿，南側平台可以俯瞰整個布拉格。",
+          "price": "免費",
+          "hours": "全天",
+          "effort": "普通",
           "photo": null
         },
         {
@@ -40,52 +128,38 @@
           "important": true,
           "lat": 50.0865,
           "lng": 14.4114,
-          "intro": "連接老城和小城區的石橋，橋上有 30 座聖人雕像，清晨人最少。",
+          "intro": "連接老城和小城區的石橋，橋上有 30 座聖人雕像。單程約 500 公尺，清晨人最少。",
           "price": "免費",
-          "hours": "全天開放",
+          "hours": "全天",
           "effort": "輕鬆",
           "photo": null
         },
         {
-          "id": "old-town-square",
-          "name": "舊城廣場與天文鐘",
-          "nameLocal": "Staroměstské náměstí",
+          "id": "dancing-house",
+          "name": "跳舞的房子",
+          "nameLocal": "Tančící dům",
           "category": "地標與廣場",
-          "important": true,
-          "lat": 50.0870,
-          "lng": 14.4208,
-          "intro": "布拉格的中心廣場，天文鐘整點會有使徒人偶出場。",
-          "price": "廣場免費；舊市政廳塔樓約 300 克朗",
-          "hours": "廣場全天；塔樓約 9:00–21:00",
+          "important": false,
+          "lat": 50.0755,
+          "lng": 14.4141,
+          "intro": "1996 年完成的扭曲大樓，兩座塔像一對跳舞的男女。在外面看就好。",
+          "price": "看外觀免費",
+          "hours": "外觀全天",
           "effort": "輕鬆",
           "photo": null
         },
         {
-          "id": "josefov",
-          "name": "猶太區",
-          "nameLocal": "Josefov",
-          "category": "市集與街區",
+          "id": "powder-tower",
+          "name": "火藥塔",
+          "nameLocal": "Prašná brána",
+          "category": "地標與廣場",
           "important": false,
-          "lat": 50.0900,
-          "lng": 14.4180,
-          "intro": "保存多座猶太會堂和舊猶太墓園，可以了解中歐猶太人的歷史。",
-          "price": "猶太博物館聯票約 500 克朗",
-          "hours": "約 9:00–18:00，週六與猶太節日休館",
-          "effort": "普通",
-          "photo": null
-        },
-        {
-          "id": "vltava-cruise",
-          "name": "伏爾塔瓦河遊船",
-          "nameLocal": "Vltava",
-          "category": "遊船",
-          "important": false,
-          "lat": 50.0880,
-          "lng": 14.4140,
-          "intro": "坐著從河上看城堡和查理大橋，適合走累了休息。",
-          "price": "1 小時航程約 300–500 克朗",
-          "hours": "白天每小時多班，不用預約",
-          "effort": "輕鬆",
+          "lat": 50.0873,
+          "lng": 14.4277,
+          "intro": "1475 年的哥德式城門，以前存放火藥。登塔要爬 186 階螺旋梯，看外觀就很好。",
+          "price": "外觀免費；登塔 200 克朗（開館第一小時半價）",
+          "hours": "登塔 9:00–20:30，不用預約",
+          "effort": "較累",
           "photo": null
         },
         {
@@ -94,31 +168,1391 @@
           "nameLocal": "Lanová dráha na Petřín",
           "category": "觀景點",
           "important": false,
-          "lat": 50.0813,
-          "lng": 14.4066,
-          "intro": "坐纜車上山，山頂公園可以俯瞰整個布拉格老城。",
-          "price": "用布拉格大眾運輸車票，約 30–40 克朗",
-          "hours": "約 9:00–23:30",
+          "lat": 50.0811,
+          "lng": 14.4049,
+          "intro": "1891 年開始營運的登山纜車，不用爬坡就能上山俯瞰老城。2026 年 9 月整修完重新開放。",
+          "price": "單程 100 克朗；持布拉格交通日票免費",
+          "hours": "7:00–22:15，約 10 分鐘一班，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "national-museum",
+          "name": "國家博物館",
+          "nameLocal": "Národní muzeum",
+          "category": "博物館",
+          "important": false,
+          "lat": 50.0789,
+          "lng": 14.4309,
+          "intro": "瓦茨拉夫廣場盡頭的宏偉建築，圓頂大廳是最大看點。館很大，挑幾區看就好。",
+          "price": "360 克朗",
+          "hours": "10:00–18:00，不用預約",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "mucha-museum",
+          "name": "慕夏美術館",
+          "nameLocal": "Muchovo muzeum",
+          "category": "博物館",
+          "important": false,
+          "lat": 50.0849,
+          "lng": 14.4238,
+          "intro": "新藝術大師慕夏的家族收藏，80 多件海報和畫作。館內有電梯。",
+          "price": "350 克朗",
+          "hours": "10:00–18:00，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "vltava-cruise",
+          "name": "伏爾塔瓦河遊船",
+          "nameLocal": "Pražské Benátky",
+          "category": "遊船",
+          "important": false,
+          "lat": 50.0862,
+          "lng": 14.4135,
+          "intro": "從查理大橋旁出發的木造小船，約 45 分鐘，會穿過小城區的惡魔水道。有中文語音導覽，附飲料和查理大橋博物館門票。",
+          "price": "約 550 克朗",
+          "hours": "白天多班，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "wien",
+      "type": "major",
+      "name": "維也納",
+      "nameLocal": "Wien",
+      "lat": 48.2082,
+      "lng": 16.3738,
+      "attractions": [
+        {
+          "id": "stephansdom",
+          "name": "聖斯德望主教座堂",
+          "nameLocal": "Stephansdom",
+          "category": "教堂",
+          "important": true,
+          "lat": 48.2085,
+          "lng": 16.373,
+          "intro": "維也納的象徵，彩色琉璃瓦屋頂拼出雙頭鷹。莫札特在這裡結婚。北塔有電梯可看大鐘和屋頂。",
+          "price": "免費；中殿導覽、北塔電梯各 7 歐元",
+          "hours": "6:00–22:00（週日 7:00 起），不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "hofburg",
+          "name": "霍夫堡",
+          "nameLocal": "Hofburg",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 48.2064,
+          "lng": 16.3653,
+          "intro": "哈布斯堡王朝 600 多年的冬宮。西西博物館展出伊莉莎白皇后的遺物，接著參觀皇帝夫婦住過的房間。",
+          "price": "廣場免費；西西博物館聯票 27 歐元",
+          "hours": "9:00–17:30；要預約入場時段（買 Sisi Pass 免預約）",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "西西博物館",
+              "nameLocal": "Sisi Museum",
+              "lat": 48.2067,
+              "lng": 16.3656
+            },
+            {
+              "name": "皇帝寓所",
+              "nameLocal": "Kaiserappartements",
+              "lat": 48.2067,
+              "lng": 16.3656
+            },
+            {
+              "name": "銀器館",
+              "nameLocal": "Silberkammer",
+              "lat": 48.2067,
+              "lng": 16.3656
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "schoenbrunn",
+          "name": "美泉宮",
+          "nameLocal": "Schloss Schönbrunn",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 48.1845,
+          "lng": 16.3119,
+          "intro": "黃色外牆的皇家夏宮，有 1,441 個房間，莫札特 6 歲在這裡為女皇演奏。花園很大，山坡上是凱旋門。",
+          "price": "花園免費；宮殿 40 間約 38 歐元",
+          "hours": "宮殿 8:30–18:00，要預約時段；花園 6:30–21:00",
+          "effort": "普通",
+          "includes": [
+            {
+              "name": "宮殿",
+              "nameLocal": "Schloss Schönbrunn",
+              "lat": 48.1845,
+              "lng": 16.3119
+            },
+            {
+              "name": "花園",
+              "nameLocal": "Schlosspark",
+              "lat": 48.1805,
+              "lng": 16.3103
+            },
+            {
+              "name": "凱旋門",
+              "nameLocal": "Gloriette",
+              "lat": 48.1783,
+              "lng": 16.3087
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "belvedere",
+          "name": "美景宮",
+          "nameLocal": "Schloss Belvedere",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 48.1942,
+          "lng": 16.3799,
+          "intro": "上下兩座巴洛克宮殿，中間是階梯花園。上宮收藏克林姆的名畫《吻》。",
+          "price": "花園免費；上宮約 21 歐元",
+          "hours": "上宮 9:00–18:00，要預約時段；下宮 10:00–18:00",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "上宮",
+              "nameLocal": "Oberes Belvedere",
+              "lat": 48.1915,
+              "lng": 16.3809
+            },
+            {
+              "name": "下宮",
+              "nameLocal": "Unteres Belvedere",
+              "lat": 48.1969,
+              "lng": 16.3789
+            },
+            {
+              "name": "花園",
+              "nameLocal": "Belvederegarten",
+              "lat": 48.1942,
+              "lng": 16.3799
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "peterskirche",
+          "name": "聖彼得教堂",
+          "nameLocal": "Peterskirche",
+          "category": "教堂",
+          "important": false,
+          "lat": 48.2093,
+          "lng": 16.3695,
+          "intro": "格拉本大街旁的巴洛克教堂，外觀低調，裡面滿是金色雕飾和圓頂壁畫。",
+          "price": "免費",
+          "hours": "8:00–19:00（週末 9:00 起），不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "nationalbibliothek",
+          "name": "奧地利國家圖書館",
+          "nameLocal": "Prunksaal",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.2061,
+          "lng": 16.3667,
+          "intro": "被譽為世界最美的巴洛克圖書館大廳，長 78 公尺，藏 20 萬冊古書。半小時就能看完。",
+          "price": "約 12 歐元",
+          "hours": "9:00–18:00（週四到 21:00），不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "kaisergruft",
+          "name": "皇家墓穴",
+          "nameLocal": "Kaisergruft",
+          "category": "教堂",
+          "important": false,
+          "lat": 48.2056,
+          "lng": 16.3697,
+          "intro": "哈布斯堡王室 150 位成員安葬在這裡，包括西西皇后。有電梯，地下室很涼。",
+          "price": "15 歐元",
+          "hours": "10:00–18:00，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "albertina",
+          "name": "阿爾貝蒂納博物館",
+          "nameLocal": "Albertina",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.2047,
+          "lng": 16.3683,
+          "intro": "歌劇院對面的宮殿，有金碧輝煌的皇室廳堂，也展出莫內、畢卡索等名畫。有手扶梯和電梯。",
+          "price": "約 21 歐元",
+          "hours": "10:00–18:00（週三、五到 21:00），不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "staatsoper",
+          "name": "國家歌劇院",
+          "nameLocal": "Wiener Staatsoper",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 48.2031,
+          "lng": 16.3689,
+          "intro": "世界頂級歌劇院之一。7 月休演，但白天有 40 分鐘的導覽，可以看大樓梯和觀眾席。",
+          "price": "外觀免費；導覽約 15 歐元",
+          "hours": "7 月白天有導覽，建議預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "khm",
+          "name": "藝術史博物館",
+          "nameLocal": "Kunsthistorisches Museum",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.2039,
+          "lng": 16.3616,
+          "intro": "哈布斯堡王室的藝術收藏，有布勒哲爾的《巴別塔》。圓頂下的咖啡館很有名，每間展廳都有沙發。",
+          "price": "約 22 歐元",
+          "hours": "10:00–18:00（週四到 21:00），建議線上買",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "nhm",
+          "name": "自然史博物館",
+          "nameLocal": "Naturhistorisches Museum",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.2053,
+          "lng": 16.3597,
+          "intro": "藝術史博物館對面的雙胞胎建築，收藏 3 萬年前的《威倫多夫的維納斯》和恐龍化石。",
+          "price": "18 歐元",
+          "hours": "9:00–18:00，週二休館",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "museumsquartier",
+          "name": "MQ 博物館區／利奧波德博物館",
+          "nameLocal": "MuseumsQuartier",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.2027,
+          "lng": 16.3591,
+          "intro": "舊皇家馬廄改建的藝術園區。利奧波德博物館有大量席勒的作品，屋頂觀景台免費。",
+          "price": "中庭免費；利奧波德博物館約 19 歐元",
+          "hours": "10:00–18:00，週二休館",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "hundertwasserhaus",
+          "name": "百水公寓",
+          "nameLocal": "Hundertwasserhaus",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 48.2075,
+          "lng": 16.3939,
+          "intro": "藝術家百水設計的彩色公寓，沒有直線、屋頂長滿樹。有人住，只能看外觀。",
+          "price": "免費",
+          "hours": "外觀全天",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "danube-cruise-wien",
+          "name": "多瑙河遊船",
+          "nameLocal": "DDSG Blue Danube",
+          "category": "遊船",
+          "important": false,
+          "lat": 48.2114,
+          "lng": 16.3789,
+          "intro": "從瑞典廣場出發的 75 分鐘遊船。市區河岸比較普通，如果有去瓦豪河谷，那邊的遊船風景更好。",
+          "price": "33 歐元",
+          "hours": "7 月每天數班，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "budapest",
+      "type": "major",
+      "name": "布達佩斯",
+      "nameLocal": "Budapest",
+      "lat": 47.4979,
+      "lng": 19.0402,
+      "attractions": [
+        {
+          "id": "buda-castle",
+          "name": "布達城堡",
+          "nameLocal": "Budavári Palota",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 47.4961,
+          "lng": 19.0397,
+          "intro": "城堡山上的皇宮，前方露台可以俯瞰鏈橋、多瑙河和對岸的國會大廈。可以坐纜車或免費手扶梯上山。",
+          "price": "庭院免費",
+          "hours": "庭院全天",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "城堡山纜車",
+              "nameLocal": "Budavári Sikló",
+              "lat": 47.4978,
+              "lng": 19.0392
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "national-gallery",
+          "name": "匈牙利國家美術館",
+          "nameLocal": "Magyar Nemzeti Galéria",
+          "category": "博物館",
+          "important": true,
+          "lat": 47.4962,
+          "lng": 19.0396,
+          "intro": "在皇宮裡面，收藏匈牙利從中世紀到現代的藝術。可以加購登上綠色大圓頂看 360 度風景。",
+          "price": "5,800 福林（圓頂另加）",
+          "hours": "10:00–18:00，週一休館",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "parliament",
+          "name": "匈牙利國會大廈",
+          "nameLocal": "Országház",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 47.5069,
+          "lng": 19.0456,
+          "intro": "世界第三大的國會大廈，內部用了 40 公斤金箔，供奉匈牙利聖王冠。只能跟 45 分鐘的導覽進去，有中文語音導覽。",
+          "price": "非歐盟成人約 14,000 福林",
+          "hours": "8:00–18:00；一定要預約，旺季提前 2～4 週",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "多瑙河岸的鞋子",
+              "nameLocal": "Cipők a Duna-parton",
+              "lat": 47.5039,
+              "lng": 19.0447
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "danube-night-cruise",
+          "name": "多瑙河夜遊船",
+          "nameLocal": "Legenda City Cruises",
+          "category": "遊船",
+          "important": true,
+          "lat": 47.4942,
+          "lng": 19.0489,
+          "intro": "一小時夜遊，兩岸的國會大廈、皇宮和鏈橋都點燈。附一杯飲料，有中文語音導覽。",
+          "price": "約 25 歐元",
+          "hours": "7 月日落後多班，建議提前幾天訂",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "budapest-history-museum",
+          "name": "布達佩斯歷史博物館",
+          "nameLocal": "Budapesti Történeti Múzeum",
+          "category": "博物館",
+          "important": false,
+          "lat": 47.4953,
+          "lng": 19.0402,
+          "intro": "皇宮最南端，地下保存中世紀王宮遺址；修復後的聖伊什特萬大廳非常華麗。",
+          "price": "約 3,800–5,900 福林",
+          "hours": "10:00–18:00，不用預約",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "fishermans-bastion",
+          "name": "漁人堡",
+          "nameLocal": "Halászbástya",
+          "category": "觀景點",
+          "important": false,
+          "lat": 47.5027,
+          "lng": 19.0344,
+          "intro": "白色的童話城堡迴廊，看國會大廈最好的位置。下層免費，景色跟付費的上層差不多。",
+          "price": "下層免費；上層 1,700 福林",
+          "hours": "全天；上層 9:00–21:00 收費",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "馬加什教堂",
+              "nameLocal": "Mátyás-templom",
+              "lat": 47.5017,
+              "lng": 19.0347
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "chain-bridge",
+          "name": "塞切尼鏈橋",
+          "nameLocal": "Széchenyi lánchíd",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 47.4964,
+          "lng": 19.0406,
+          "intro": "第一座橫跨多瑙河的橋，讓布達和佩斯合成一座城市。兩端有石獅子，2023 年整修完重新開放。",
+          "price": "免費",
+          "hours": "全天",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "st-stephens-basilica",
+          "name": "聖伊什特萬聖殿",
+          "nameLocal": "Szent István-bazilika",
+          "category": "教堂",
+          "important": false,
+          "lat": 47.5008,
+          "lng": 19.0542,
+          "intro": "佩斯最大的教堂，高 96 公尺。圓頂觀景台有電梯，可以俯瞰整個市區。",
+          "price": "約 2,500 福林；圓頂另計",
+          "hours": "9:00–17:45（週日 13:00 起），不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "state-opera",
+          "name": "匈牙利國家歌劇院",
+          "nameLocal": "Magyar Állami Operaház",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 47.5028,
+          "lng": 19.0581,
+          "intro": "1884 年開幕的華麗歌劇院，剛整修完。導覽最後有一小段現場演唱。",
+          "price": "大廳免費；導覽約 9,000–12,000 福林",
+          "hours": "導覽每天 13:30、15:00、16:30，建議預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "heroes-square",
+          "name": "英雄廣場",
+          "nameLocal": "Hősök tere",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 47.515,
+          "lng": 19.0778,
+          "intro": "紀念匈牙利建國一千年的大廣場，後面就是城市公園，可以和溫泉、城堡排在一起。",
+          "price": "免費",
+          "hours": "全天",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "布達佩斯美術博物館",
+              "nameLocal": "Szépművészeti Múzeum",
+              "lat": 47.5159,
+              "lng": 19.0768
+            },
+            {
+              "name": "布達佩斯藝術廳",
+              "nameLocal": "Műcsarnok",
+              "lat": 47.514,
+              "lng": 19.0787
+            },
+            {
+              "name": "沃伊達奇城堡",
+              "nameLocal": "Vajdahunyad vára",
+              "lat": 47.5153,
+              "lng": 19.0819
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "new-york-cafe",
+          "name": "新紐約咖啡館",
+          "nameLocal": "New York Café",
+          "category": "市集與街區",
+          "important": false,
+          "lat": 47.4983,
+          "lng": 19.0706,
+          "intro": "號稱世界最美的咖啡館，金色大理石柱和水晶燈，有現場音樂。價格偏高，白天要排隊。",
+          "price": "咖啡加蛋糕一人約 25–30 歐元",
+          "hours": "7:00–24:00；白天只能現場排隊",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "house-of-terror",
+          "name": "恐怖之屋",
+          "nameLocal": "Terror Háza",
+          "category": "博物館",
+          "important": false,
+          "lat": 47.5069,
+          "lng": 19.0651,
+          "intro": "二戰時是法西斯總部、戰後是秘密警察監獄，現在是紀念受害者的博物館。沒有中文說明，氣氛沉重。",
+          "price": "4,000 福林",
+          "hours": "10:00–18:00，週一休館，只能現場買票",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "thermal-baths",
+          "name": "泡溫泉",
+          "nameLocal": "Budapesti gyógyfürdők",
+          "category": "溫泉",
+          "important": false,
+          "intro": "布達佩斯是溫泉之都。選這項表示想去泡，去哪一間之後再決定。要自備泳衣和拖鞋。",
+          "price": "約 13,000–16,000 福林",
+          "hours": "多數 6:00 或 7:00 到 20:00",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "塞切尼溫泉",
+              "nameLocal": "Széchenyi Gyógyfürdő",
+              "lat": 47.5186,
+              "lng": 19.0819
+            },
+            {
+              "name": "魯達斯浴場",
+              "nameLocal": "Rudas Gyógyfürdő",
+              "lat": 47.4892,
+              "lng": 19.0478
+            }
+          ],
+          "theme": true,
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "stuttgart",
+      "type": "minor",
+      "name": "斯徒加特",
+      "nameLocal": "Stuttgart",
+      "lat": 48.7758,
+      "lng": 9.1829,
+      "attractions": [
+        {
+          "id": "mercedes-museum",
+          "name": "賓士博物館",
+          "nameLocal": "Mercedes-Benz Museum",
+          "category": "汽車",
+          "important": true,
+          "lat": 48.7883,
+          "lng": 9.2339,
+          "intro": "雙螺旋造型的博物館，先坐電梯到頂樓，再一路往下看 1886 年到現在的 160 輛車。門票含中文語音導覽。",
+          "price": "16 歐元",
+          "hours": "9:00–18:00，週一休館；建議線上買",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "porsche-museum",
+          "name": "保時捷博物館",
+          "nameLocal": "Porsche Museum",
+          "category": "汽車",
+          "important": true,
+          "lat": 48.8344,
+          "lng": 9.1508,
+          "intro": "白色的懸浮造型建築，展出保時捷歷代跑車和賽車，就在工廠旁邊。",
+          "price": "約 15 歐元",
+          "hours": "9:00–18:00，週一休館，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "motorworld",
+          "name": "Motorworld 斯圖加特",
+          "nameLocal": "Motorworld Region Stuttgart",
+          "category": "汽車",
+          "important": true,
+          "lat": 48.6875,
+          "lng": 9.0194,
+          "intro": "舊機場機棚改建的汽車中心，可以近距離看古董車和超跑，免費入場，就在 Böblingen 火車站旁。",
+          "price": "免費",
+          "hours": "7:30–22:00（週日 10:00 起）",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "staatsgalerie",
+          "name": "斯圖加特美術館",
+          "nameLocal": "Staatsgalerie Stuttgart",
+          "category": "博物館",
+          "important": true,
+          "lat": 48.7802,
+          "lng": 9.1869,
+          "intro": "粉紅色扶手的後現代建築很有名，收藏從中世紀到畢卡索的畫作。",
+          "price": "約 9 歐元",
+          "hours": "10:00–17:00（週四到 20:00），週一休館",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "factory-tours",
+          "name": "汽車工廠參觀",
+          "nameLocal": "Werksführungen",
+          "category": "汽車",
+          "important": true,
+          "intro": "親眼看車子在生產線上組裝。選這項表示想去，去哪一家之後再決定。只有德語、英語導覽，要走約 3 公里，平日才有、一定要預約。",
+          "price": "依導覽而定（賓士約 40 歐元起）",
+          "hours": "只有平日；保時捷 7 月底到 8 月暫停",
+          "effort": "較累",
+          "includes": [
+            {
+              "name": "賓士 Sindelfingen 工廠",
+              "nameLocal": "Mercedes-Benz Werk Sindelfingen",
+              "lat": 48.7,
+              "lng": 8.99
+            },
+            {
+              "name": "保時捷 Zuffenhausen 工廠",
+              "nameLocal": "Porsche Werk Zuffenhausen",
+              "lat": 48.8344,
+              "lng": 9.1508
+            }
+          ],
+          "theme": true,
+          "photo": null
+        },
+        {
+          "id": "schlossplatz",
+          "name": "王宮廣場與新王宮",
+          "nameLocal": "Schlossplatz / Neues Schloss",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 48.7783,
+          "lng": 9.1803,
+          "intro": "市中心的大廣場，四周是新王宮、購物大街和花園，可以一次走完。",
+          "price": "免費",
+          "hours": "全天",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "國王大街",
+              "nameLocal": "Königstraße",
+              "lat": 48.7775,
+              "lng": 9.18
+            },
+            {
+              "name": "宮殿花園",
+              "nameLocal": "Schlossgarten",
+              "lat": 48.7833,
+              "lng": 9.1889
+            },
+            {
+              "name": "市集大廳",
+              "nameLocal": "Markthalle Stuttgart",
+              "lat": 48.7764,
+              "lng": 9.1794
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "altes-schloss",
+          "name": "舊王宮（符騰堡邦立博物館）",
+          "nameLocal": "Altes Schloss",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.7775,
+          "lng": 9.1789,
+          "intro": "斯徒加特最老的城堡，三層拱廊的中庭免費。博物館展出符騰堡王室的皇冠珠寶。",
+          "price": "中庭免費；博物館約 8–9 歐元",
+          "hours": "10:00–17:00，週一休館",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "stadtbibliothek",
+          "name": "斯圖加特市立圖書館",
+          "nameLocal": "Stadtbibliothek Stuttgart",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 48.7902,
+          "lng": 9.1831,
+          "intro": "白色立方體的圖書館，中間挑高 5 層樓的白色大廳很適合拍照，頂樓有觀景台。",
+          "price": "免費",
+          "hours": "9:00–21:00，週日休館",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "hohenzollern",
+          "name": "霍亨索倫城堡",
+          "nameLocal": "Burg Hohenzollern",
+          "category": "宮殿城堡",
+          "important": false,
+          "lat": 48.3233,
+          "lng": 8.9675,
+          "intro": "山頂上的童話城堡，普魯士王室的祖居。從停車場有接駁車上去，進城堡還要走一段坡。",
+          "price": "線上 14 歐元（含接駁車）",
+          "hours": "10:00–18:30；建議線上買",
           "effort": "普通",
           "photo": null
         }
       ]
     },
-    { "id": "wien", "type": "major", "name": "維也納", "nameLocal": "Wien", "lat": 48.2082, "lng": 16.3738 },
-    { "id": "budapest", "type": "major", "name": "布達佩斯", "nameLocal": "Budapest", "lat": 47.4979, "lng": 19.0402 },
-    { "id": "stuttgart", "type": "minor", "name": "斯徒加特", "nameLocal": "Stuttgart", "lat": 48.7758, "lng": 9.1829 },
-    { "id": "muenchen", "type": "minor", "name": "慕尼黑", "nameLocal": "München", "lat": 48.1351, "lng": 11.5820 },
-    { "id": "salzburg", "type": "minor", "name": "薩爾斯堡", "nameLocal": "Salzburg", "lat": 47.8095, "lng": 13.0550 },
-    { "id": "salzkammergut", "type": "countryside", "name": "薩爾茲卡默古特湖區", "nameLocal": "Salzkammergut", "lat": 47.5622, "lng": 13.6493 },
-    { "id": "wachau", "type": "countryside", "name": "瓦豪河谷", "nameLocal": "Wachau", "lat": 48.3800, "lng": 15.4200 },
-    { "id": "schwarzwald", "type": "countryside", "name": "黑森林", "nameLocal": "Schwarzwald", "lat": 48.7606, "lng": 8.2398 },
-    { "id": "koenigssee", "type": "countryside", "name": "國王湖", "nameLocal": "Königssee", "lat": 47.5537, "lng": 12.9845 },
-    { "id": "cesky-krumlov", "type": "countryside", "name": "庫倫洛夫", "nameLocal": "Český Krumlov", "lat": 48.8127, "lng": 14.3175 },
-    { "id": "dunajkanyar", "type": "countryside", "name": "多瑙河灣", "nameLocal": "Dunakanyar", "lat": 47.7930, "lng": 18.9600 },
-    { "id": "airport-prg", "type": "airport", "name": "布拉格機場", "nameLocal": "PRG", "lat": 50.1008, "lng": 14.2600 },
-    { "id": "airport-vie", "type": "airport", "name": "維也納機場", "nameLocal": "VIE", "lat": 48.1103, "lng": 16.5697 },
-    { "id": "airport-bud", "type": "airport", "name": "布達佩斯機場", "nameLocal": "BUD", "lat": 47.4369, "lng": 19.2556 },
-    { "id": "airport-muc", "type": "airport", "name": "慕尼黑機場", "nameLocal": "MUC", "lat": 48.3538, "lng": 11.7861 },
-    { "id": "airport-fra", "type": "airport", "name": "法蘭克福機場", "nameLocal": "FRA", "lat": 50.0379, "lng": 8.5622 }
+    {
+      "id": "muenchen",
+      "type": "minor",
+      "name": "慕尼黑",
+      "nameLocal": "München",
+      "lat": 48.1351,
+      "lng": 11.582,
+      "attractions": [
+        {
+          "id": "marienplatz",
+          "name": "瑪麗恩廣場與新市政廳",
+          "nameLocal": "Marienplatz",
+          "category": "地標與廣場",
+          "important": false,
+          "lat": 48.1373,
+          "lng": 11.5755,
+          "intro": "慕尼黑的中心廣場，新市政廳的木偶鐘每天上演 10 多分鐘。塔樓有電梯可以看市景。",
+          "price": "廣場免費；塔樓約 7 歐元",
+          "hours": "木偶鐘 11:00、12:00、17:00；塔樓 10:00–20:00",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "frauenkirche-muenchen",
+          "name": "聖母教堂",
+          "nameLocal": "Frauenkirche",
+          "category": "教堂",
+          "important": false,
+          "lat": 48.1386,
+          "lng": 11.5739,
+          "intro": "兩座洋蔥頂塔樓是慕尼黑的天際線象徵，入口地板有傳說中的「魔鬼腳印」。",
+          "price": "免費",
+          "hours": "8:00–20:00",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "viktualienmarkt",
+          "name": "維克圖阿連市場",
+          "nameLocal": "Viktualienmarkt",
+          "category": "市集與街區",
+          "important": false,
+          "lat": 48.1353,
+          "lng": 11.5761,
+          "intro": "1807 年開始的露天市集，有 100 多個攤位，中間的啤酒花園可以坐下來吃白香腸、喝啤酒。",
+          "price": "免費",
+          "hours": "週一到週六 8:00–20:00，週日休市",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "salzburg",
+      "type": "minor",
+      "name": "薩爾斯堡",
+      "nameLocal": "Salzburg",
+      "lat": 47.8095,
+      "lng": 13.055,
+      "attractions": [
+        {
+          "id": "hohensalzburg",
+          "name": "霍亨薩爾斯堡要塞",
+          "nameLocal": "Festung Hohensalzburg",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 47.795,
+          "lng": 13.0472,
+          "intro": "山頂的中世紀大要塞，從沒被攻陷過。坐纜車一分鐘就上去，可以俯瞰整個老城和阿爾卑斯山。",
+          "price": "含纜車約 15 歐元",
+          "hours": "8:30–20:00，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "mirabell",
+          "name": "米拉貝爾宮與花園",
+          "nameLocal": "Schloss Mirabell",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 47.8055,
+          "lng": 13.042,
+          "intro": "《真善美》唱 Do-Re-Mi 的花園，可以把花壇、教堂和山上要塞拍在一起。",
+          "price": "免費",
+          "hours": "花園約 6:00–21:00",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "salzburg-dom",
+          "name": "薩爾斯堡主教座堂",
+          "nameLocal": "Salzburger Dom",
+          "category": "教堂",
+          "important": true,
+          "lat": 47.7978,
+          "lng": 13.0469,
+          "intro": "阿爾卑斯山以北最早的巴洛克大教堂，莫札特在這裡受洗。中午常有管風琴演奏。",
+          "price": "7 歐元",
+          "hours": "9:00–18:00（週日 13:00 起），不用預約",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "主教座堂廣場與莫札特廣場",
+              "nameLocal": "Domplatz / Mozartplatz",
+              "lat": 47.7979,
+              "lng": 13.0453
+            },
+            {
+              "name": "聖彼得修道院與墓園",
+              "nameLocal": "Stift St. Peter",
+              "lat": 47.7969,
+              "lng": 13.0458
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "mozart-geburtshaus",
+          "name": "莫札特出生地",
+          "nameLocal": "Mozarts Geburtshaus",
+          "category": "博物館",
+          "important": false,
+          "lat": 47.8,
+          "lng": 13.0433,
+          "intro": "糧食胡同上的黃色房子，莫札特在三樓出生，展出他小時候用的小提琴。老房子樓梯較多。",
+          "price": "約 15–18 歐元",
+          "hours": "9:00–17:30（夏天常延長），不用預約",
+          "effort": "普通",
+          "includes": [
+            {
+              "name": "糧食胡同",
+              "nameLocal": "Getreidegasse",
+              "lat": 47.7997,
+              "lng": 13.0436
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "hellbrunn",
+          "name": "海爾布倫宮與機關噴泉",
+          "nameLocal": "Schloss Hellbrunn",
+          "category": "宮殿城堡",
+          "important": false,
+          "lat": 47.7622,
+          "lng": 13.0608,
+          "intro": "大主教的夏日行宮，花園藏著會突然噴水的惡作劇機關，夏天玩起來很涼快。",
+          "price": "約 15–16.5 歐元",
+          "hours": "9:30–19:00，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "salzach-cruise",
+          "name": "薩爾察赫河遊船",
+          "nameLocal": "Amadeus Salzburg",
+          "category": "遊船",
+          "important": false,
+          "lat": 47.8017,
+          "lng": 13.0422,
+          "intro": "40 分鐘的河上遊船，用專門的平底玻璃船，從水上看老城和山上的要塞。",
+          "price": "約 18–21 歐元",
+          "hours": "11:00–18:00 約每小時一班",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "salzkammergut",
+      "type": "countryside",
+      "name": "薩爾茲卡默古特湖區",
+      "nameLocal": "Salzkammergut",
+      "lat": 47.5622,
+      "lng": 13.6493,
+      "attractions": [
+        {
+          "id": "hallstatt",
+          "name": "哈修塔特老鎮",
+          "nameLocal": "Hallstatt",
+          "category": "市集與街區",
+          "important": true,
+          "lat": 47.5622,
+          "lng": 13.6493,
+          "intro": "湖邊山腳下的木屋小鎮，世界遺產，明信片風景。白天團客很多，清晨和傍晚最安靜。",
+          "price": "免費",
+          "hours": "全天",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "哈修塔特湖遊船",
+              "nameLocal": "Hallstättersee Schifffahrt",
+              "lat": 47.5625,
+              "lng": 13.6496
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "hallstatt-salt-mine",
+          "name": "哈修塔特鹽礦與景觀台",
+          "nameLocal": "Salzwelten Hallstatt",
+          "category": "觀景點",
+          "important": true,
+          "lat": 47.5564,
+          "lng": 13.6451,
+          "intro": "世界最古老的鹽礦，2026 年 8 月新纜車重新開放。只坐纜車上懸空景觀台就很值得；鹽礦內要走 1.5 公里，有中文語音導覽。",
+          "price": "纜車加景觀台 29 歐元；含鹽礦另計",
+          "hours": "纜車 9:00–18:00；鹽礦建議預約",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "gosausee",
+          "name": "戈紹湖",
+          "nameLocal": "Vorderer Gosausee",
+          "category": "自然風景",
+          "important": true,
+          "lat": 47.5287,
+          "lng": 13.5063,
+          "intro": "清澈的高山湖，正對達赫斯坦冰川。從哈修塔特搭公車約 20 分鐘，湖邊平地就能看到最美的倒影。",
+          "price": "免費；山脊纜車來回約 24.5 歐元",
+          "hours": "全天",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "schafbergbahn",
+          "name": "沙夫山齒軌火車",
+          "nameLocal": "SchafbergBahn",
+          "category": "觀景點",
+          "important": false,
+          "lat": 47.7399,
+          "lng": 13.4395,
+          "intro": "奧地利最陡的齒軌登山火車，坐 35 分鐘到山頂，晴天可以看到好幾座湖。陰天霧大就不值得。",
+          "price": "來回 61 歐元",
+          "hours": "8:45–17:20；要預約上下山班次",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "st-wolfgang",
+          "name": "聖沃夫岡小鎮與遊船",
+          "nameLocal": "St. Wolfgang",
+          "category": "市集與街區",
+          "important": false,
+          "lat": 47.7383,
+          "lng": 13.4481,
+          "intro": "沃夫岡湖畔的度假小鎮，朝聖教堂裡有 11 公尺高的木雕祭壇。可以坐船往返對岸小鎮，和沙夫山排在同一天。",
+          "price": "小鎮免費；遊船單程約 13 歐元",
+          "hours": "遊船 9:00–19:00，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "wachau",
+      "type": "countryside",
+      "name": "瓦豪河谷",
+      "nameLocal": "Wachau",
+      "lat": 48.38,
+      "lng": 15.42,
+      "attractions": [
+        {
+          "id": "stift-melk",
+          "name": "梅爾克修道院",
+          "nameLocal": "Stift Melk",
+          "category": "教堂",
+          "important": true,
+          "lat": 48.2281,
+          "lng": 15.3339,
+          "intro": "多瑙河畔峭壁上的黃色巴洛克修道院，有大理石廳和藏書 10 萬冊的圖書館。",
+          "price": "16 歐元（加導覽 20 歐元）",
+          "hours": "9:00–17:30，不用預約",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "wachau-cruise",
+          "name": "瓦豪多瑙河遊船",
+          "nameLocal": "Wachauschifffahrt",
+          "category": "遊船",
+          "important": true,
+          "lat": 48.2268,
+          "lng": 15.3402,
+          "intro": "從梅爾克順流到克雷姆斯，約 1 小時 40 分鐘，沿途是古堡、修道院和葡萄園，是世界遺產河段。",
+          "price": "單程約 35–39 歐元",
+          "hours": "7 月每天數班，建議提前訂",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "duernstein",
+          "name": "杜倫斯坦小鎮",
+          "nameLocal": "Dürnstein",
+          "category": "市集與街區",
+          "important": false,
+          "lat": 48.3956,
+          "lng": 15.5203,
+          "intro": "河邊的小鎮，藍白色的修道院鐘樓是瓦豪最有名的風景。山上城堡遺跡曾關過獅心王理查。",
+          "price": "小鎮免費；修道院約 9.5 歐元",
+          "hours": "修道院 9:00–17:00",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "heuriger",
+          "name": "酒莊與傳統酒館",
+          "nameLocal": "Heuriger",
+          "category": "市集與街區",
+          "important": false,
+          "lat": 48.3923,
+          "lng": 15.5274,
+          "intro": "酒農自家開的酒館，在葡萄藤下喝當地白酒、吃冷盤。",
+          "price": "一杯白酒約 4–6 歐元",
+          "hours": "各家輪流開門，多為下午到晚上",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "schwarzwald",
+      "type": "countryside",
+      "name": "黑森林",
+      "nameLocal": "Schwarzwald",
+      "lat": 48.7606,
+      "lng": 8.2398,
+      "attractions": [
+        {
+          "id": "triberg",
+          "name": "特里堡瀑布與咕咕鐘",
+          "nameLocal": "Triberger Wasserfälle",
+          "category": "自然風景",
+          "important": true,
+          "lat": 48.1264,
+          "lng": 8.2277,
+          "intro": "德國最有名的森林瀑布，落差 163 公尺。從主入口走 150 公尺就能看到最壯觀的下層瀑布，鎮上很多咕咕鐘店。",
+          "price": "約 8–9 歐元",
+          "hours": "8:30–19:00，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "titisee",
+          "name": "蒂蒂湖",
+          "nameLocal": "Titisee",
+          "category": "自然風景",
+          "important": true,
+          "lat": 47.8932,
+          "lng": 8.1448,
+          "intro": "黑森林最大的天然湖，湖邊步道平坦，可以坐 25 分鐘的遊船。從弗萊堡搭火車約 40 分鐘。",
+          "price": "免費；遊船約 8–9 歐元",
+          "hours": "全天；遊船 10:00–17:30",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "schwarzwaldbahn",
+          "name": "黑森林鐵道",
+          "nameLocal": "Schwarzwaldbahn",
+          "category": "觀景點",
+          "important": false,
+          "lat": 48.1308,
+          "lng": 8.2316,
+          "intro": "一般區域火車，在山間繞大彎、穿隧道上山。坐雙層車廂二樓就能看風景，可以順路去特里堡和露天博物館。",
+          "price": "邦票一天 1 人 26.5 歐元，每多 1 人加 7 歐元",
+          "hours": "每小時一班，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "vogtsbauernhof",
+          "name": "黑森林露天博物館",
+          "nameLocal": "Vogtsbauernhof",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.2718,
+          "lng": 8.1968,
+          "intro": "把幾棟 400 年的黑森林大屋頂農舍搬到一起，有水車和磨坊。火車在門口就有一站。",
+          "price": "13 歐元",
+          "hours": "9:00–18:00，不用預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "freiburg",
+          "name": "弗萊堡老城",
+          "nameLocal": "Freiburger Altstadt",
+          "category": "市集與街區",
+          "important": false,
+          "lat": 47.9956,
+          "lng": 7.8529,
+          "intro": "陽光充足的大學城，街邊有清水小水渠，大教堂廣場上午有市集。",
+          "price": "免費；大教堂登塔 5 歐元",
+          "hours": "全天；市集週一到週六上午",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "koenigssee",
+      "type": "countryside",
+      "name": "國王湖",
+      "nameLocal": "Königssee",
+      "lat": 47.5537,
+      "lng": 12.9845,
+      "attractions": [
+        {
+          "id": "koenigssee-cruise",
+          "name": "國王湖遊船與聖巴多羅買教堂",
+          "nameLocal": "Königssee & St. Bartholomä",
+          "category": "遊船",
+          "important": true,
+          "lat": 47.5447,
+          "lng": 12.9725,
+          "intro": "德國最乾淨的峽灣湖，只開安靜的電動船，途中船員會吹小號示範回音。紅頂的聖巴多羅買教堂在湖中半島上，全是平地。",
+          "price": "到聖巴多羅買來回 23.4 歐元；到上湖 29.8 歐元",
+          "hours": "夏天每天多班；10:30 前出發可少排隊",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "上湖",
+              "nameLocal": "Obersee",
+              "lat": 47.5161,
+              "lng": 12.9883
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "salzbergwerk-berchtesgaden",
+          "name": "貝希特斯加登鹽礦",
+          "nameLocal": "Salzbergwerk Berchtesgaden",
+          "category": "博物館",
+          "important": false,
+          "lat": 47.6383,
+          "lng": 13.0169,
+          "intro": "開採 500 多年、還在運作的鹽礦。穿上礦工服坐小火車進山，有溜滑梯和地底鹽湖。入口在平地，比哈修塔特輕鬆。",
+          "price": "26.5 歐元",
+          "hours": "9:00–17:00；旺季建議預約",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "ramsau-church",
+          "name": "拉姆紹教堂",
+          "nameLocal": "Pfarrkirche St. Sebastian",
+          "category": "教堂",
+          "important": false,
+          "lat": 47.6074,
+          "lng": 12.895,
+          "intro": "溪流、小木橋和山脈前的小教堂，是巴伐利亞最有名的風景畫題材之一。",
+          "price": "免費",
+          "hours": "全天",
+          "effort": "輕鬆",
+          "includes": [
+            {
+              "name": "辛特湖",
+              "nameLocal": "Hintersee",
+              "lat": 47.6067,
+              "lng": 12.8539
+            }
+          ],
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "cesky-krumlov",
+      "type": "countryside",
+      "name": "庫倫洛夫",
+      "nameLocal": "Český Krumlov",
+      "lat": 48.8127,
+      "lng": 14.3175,
+      "attractions": [
+        {
+          "id": "krumlov-castle",
+          "name": "庫倫洛夫城堡與塔",
+          "nameLocal": "Zámek Český Krumlov",
+          "category": "宮殿城堡",
+          "important": true,
+          "lat": 48.8125,
+          "lng": 14.3153,
+          "intro": "捷克第二大城堡，世界遺產。彩繪塔外牆畫著假雕刻，登塔要爬 162 階；室內廳堂要跟導覽。",
+          "price": "庭院免費；博物館加塔 280 克朗；室內導覽 300 克朗",
+          "hours": "博物館與塔 9:00–18:00；室內導覽週二到週日，建議預約",
+          "effort": "普通",
+          "includes": [
+            {
+              "name": "斗篷橋",
+              "nameLocal": "Plášťový most",
+              "lat": 48.8127,
+              "lng": 14.313
+            }
+          ],
+          "photo": null
+        },
+        {
+          "id": "krumlov-old-town",
+          "name": "老城散步",
+          "nameLocal": "Historické centrum",
+          "category": "市集與街區",
+          "important": true,
+          "lat": 48.8111,
+          "lng": 14.315,
+          "intro": "河流繞成馬蹄形的小鎮，紅屋頂和石板路都很完整。範圍很小，傍晚和清晨最安靜。",
+          "price": "免費",
+          "hours": "全天",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "castle-garden-krumlov",
+          "name": "城堡花園",
+          "nameLocal": "Zámecká zahrada",
+          "category": "自然風景",
+          "important": false,
+          "lat": 48.8105,
+          "lng": 14.3077,
+          "intro": "城堡後方山脊上的巴洛克花園，有階梯瀑布噴泉，夏天晚上有露天旋轉劇場。",
+          "price": "免費",
+          "hours": "8:00–19:00",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "schiele-art-centrum",
+          "name": "埃貢‧席勒藝術中心",
+          "nameLocal": "Egon Schiele Art Centrum",
+          "category": "博物館",
+          "important": false,
+          "lat": 48.8107,
+          "lng": 14.3132,
+          "intro": "奧地利畫家席勒的母親是本地人，他在這裡畫了一系列小鎮風景。老釀酒廠改建，有咖啡館。",
+          "price": "280 克朗",
+          "hours": "10:00–18:00，週一休館",
+          "effort": "輕鬆",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "dunajkanyar",
+      "type": "countryside",
+      "name": "多瑙河灣",
+      "nameLocal": "Dunakanyar",
+      "lat": 47.793,
+      "lng": 18.96,
+      "attractions": [
+        {
+          "id": "szentendre",
+          "name": "聖安德烈小鎮",
+          "nameLocal": "Szentendre",
+          "category": "市集與街區",
+          "important": true,
+          "lat": 47.6675,
+          "lng": 19.0764,
+          "intro": "色彩繽紛的巴洛克小鎮，有很多畫廊和小店。從布達佩斯搭郊區電車 40 分鐘。",
+          "price": "免費",
+          "hours": "全天；商店多為 10:00–18:00",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "danube-bend-cruise",
+          "name": "多瑙河灣遊船",
+          "nameLocal": "MAHART PassNave",
+          "category": "遊船",
+          "important": true,
+          "lat": 47.6693,
+          "lng": 19.0784,
+          "intro": "多瑙河在這裡轉一個大彎，兩岸是山。可以去程搭電車、回程坐船回布達佩斯。",
+          "price": "布達佩斯—聖安德烈單程約 5,000 福林",
+          "hours": "7 月週二到週日，每天一兩班",
+          "effort": "輕鬆",
+          "photo": null
+        },
+        {
+          "id": "visegrad",
+          "name": "維謝格拉德城堡",
+          "nameLocal": "Visegrádi Fellegvár",
+          "category": "宮殿城堡",
+          "important": false,
+          "lat": 47.7847,
+          "lng": 18.9736,
+          "intro": "山頂的中世紀要塞，可以看到多瑙河轉彎的全景。一定要坐車上山，不要用走的。",
+          "price": "2,800 福林",
+          "hours": "9:00–18:00，不用預約",
+          "effort": "普通",
+          "photo": null
+        },
+        {
+          "id": "esztergom-basilica",
+          "name": "埃斯泰爾戈姆大教堂",
+          "nameLocal": "Esztergomi bazilika",
+          "category": "教堂",
+          "important": false,
+          "lat": 47.7989,
+          "lng": 18.7364,
+          "intro": "匈牙利最大、最高的教堂，第一位國王在這裡加冕。主殿免費，河對岸就是斯洛伐克。",
+          "price": "主殿免費；圓頂等聯票 5,600 福林",
+          "hours": "主殿 8:00–19:00，不用預約",
+          "effort": "普通",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "id": "airport-prg",
+      "type": "airport",
+      "name": "布拉格機場",
+      "nameLocal": "PRG",
+      "lat": 50.1008,
+      "lng": 14.26
+    },
+    {
+      "id": "airport-vie",
+      "type": "airport",
+      "name": "維也納機場",
+      "nameLocal": "VIE",
+      "lat": 48.1103,
+      "lng": 16.5697
+    },
+    {
+      "id": "airport-bud",
+      "type": "airport",
+      "name": "布達佩斯機場",
+      "nameLocal": "BUD",
+      "lat": 47.4369,
+      "lng": 19.2556
+    },
+    {
+      "id": "airport-muc",
+      "type": "airport",
+      "name": "慕尼黑機場",
+      "nameLocal": "MUC",
+      "lat": 48.3538,
+      "lng": 11.7861
+    },
+    {
+      "id": "airport-fra",
+      "type": "airport",
+      "name": "法蘭克福機場",
+      "nameLocal": "FRA",
+      "lat": 50.0379,
+      "lng": 8.5622
+    }
   ]
 }
