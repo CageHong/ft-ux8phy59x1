@@ -25,6 +25,34 @@ const STORAGE_KEY_NAME = "familytrip_wishlist_name";
 /* 機場飛機 inline SVG（不使用 emoji，確保跨平台顯示一致） */
 const AIRPLANE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`;
 
+/* 回全區房子 inline SVG（D46） */
+const HOME_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 3 11h2.5v9h5v-6h3v6h5v-9H21L12 3.5z"/></svg>`;
+
+/* 疲累程度對應格數（D45：輕鬆 1 格、普通 2 格、較累 3 格） */
+const EFFORT_LEVEL_MAP = {
+  "輕鬆": 1,
+  "普通": 2,
+  "較累": 3
+};
+
+function renderEffortHtml(effortStr, showText = false) {
+  if (!effortStr) return showText ? "—" : "";
+  const level = EFFORT_LEVEL_MAP[effortStr] || 0;
+  if (level === 0) {
+    return showText ? `<span class="effort-tag">${escapeHtml(effortStr)}</span>` : "";
+  }
+  const dotsHtml = [1, 2, 3].map(i => {
+    const isFilled = i <= level;
+    return `<span class="effort-cell ${isFilled ? "is-filled" : "is-empty"}">${isFilled ? "●" : "○"}</span>`;
+  }).join("");
+  const textHtml = showText ? `<span class="effort-label-text">${escapeHtml(effortStr)}</span>` : "";
+  return `
+    <span class="effort-meter ${showText ? "with-text" : ""}" role="img" aria-label="疲累程度：${escapeHtml(effortStr)}">
+      <span class="effort-dots" aria-hidden="true">${dotsHtml}</span>${textHtml}
+    </span>
+  `;
+}
+
 /* 執行期狀態（所有地點與景點文字皆由 fetch('data/places.json') 載入） */
 let placesData = [];
 let placeMap = new Map();
@@ -190,9 +218,9 @@ function runCollisionFreeLabelLayout(items) {
   const mapEl = map.getContainer();
   const mapClientRect = mapEl ? mapEl.getBoundingClientRect() : null;
   if (mapClientRect) {
-    [".wishlist-fab", ".leaflet-control-zoom"].forEach(sel => {
+    [".wishlist-fab", ".leaflet-control-zoom", ".leaflet-control-overview"].forEach(sel => {
       const ctrlEl = document.querySelector(sel);
-      if (ctrlEl) {
+      if (ctrlEl && !ctrlEl.hidden) {
         const cr = ctrlEl.getBoundingClientRect();
         if (cr.width > 0 && cr.height > 0) {
           uiControlObstacles.push({
@@ -1076,7 +1104,7 @@ function renderCityCard(place) {
         ? `<span class="added-indicator">✓ 已加入</span>`
         : "";
       const effortHtml = attr.effort
-        ? `<span class="effort-tag">${escapeHtml(attr.effort)}</span>`
+        ? renderEffortHtml(attr.effort, false)
         : "";
 
       return `
@@ -1221,7 +1249,7 @@ function renderAttractionCard(place, attraction) {
       </div>
       <div class="detail-row">
         <span class="detail-label">疲累程度</span>
-        <span class="detail-value"><span class="effort-tag">${escapeHtml(attraction.effort || "—")}</span></span>
+        <span class="detail-value">${renderEffortHtml(attraction.effort, true)}</span>
       </div>
     </div>
     ${extLinksBlockHtml}
@@ -1418,6 +1446,35 @@ function parseHashRoute() {
   return { view: "invalid" };
 }
 
+let overviewControlEl = null;
+
+function initOverviewControl() {
+  if (!map) return;
+  const OverviewControl = L.Control.extend({
+    options: { position: "topleft" },
+    onAdd() {
+      const container = L.DomUtil.create("div", "leaflet-bar leaflet-control leaflet-control-overview");
+      container.id = "btn-map-overview-wrap";
+      container.hidden = true;
+      container.innerHTML = `
+        <a href="#/" id="btn-map-overview" class="btn-map-overview" role="button" aria-label="回全區地圖" title="回全區地圖">
+          <span class="overview-icon" aria-hidden="true">${HOME_SVG}</span>
+          <span class="overview-label">全區</span>
+        </a>
+      `;
+      L.DomEvent.disableClickPropagation(container);
+      overviewControlEl = container;
+      return container;
+    }
+  });
+  map.addControl(new OverviewControl());
+}
+
+function setOverviewControlVisible(visible) {
+  if (!overviewControlEl) return;
+  overviewControlEl.hidden = !visible;
+}
+
 function handleRoute() {
   if (!placesData || placesData.length === 0) return;
 
@@ -1431,6 +1488,7 @@ function handleRoute() {
   if (route.view === "overview") {
     lastNonListHash = "#/";
     currentFocusTarget = null;
+    setOverviewControlVisible(false);
     clearAttractionMarkers();
     showPlaceMarkersLayer();
     renderMapLegend("overview");
@@ -1444,6 +1502,7 @@ function handleRoute() {
   }
 
   if (route.view === "list") {
+    setOverviewControlVisible(true);
     clearSubitemMarker();
     renderWishlistPanel();
     realignCurrentFocusTarget();
@@ -1457,6 +1516,7 @@ function handleRoute() {
       return;
     }
     lastNonListHash = `#/${place.id}`;
+    setOverviewControlVisible(true);
     clearSubitemMarker();
 
     if (Array.isArray(place.attractions) && place.attractions.length > 0) {
@@ -1509,6 +1569,7 @@ function handleRoute() {
       return;
     }
     lastNonListHash = `#/${place.id}/${attraction.id}`;
+    setOverviewControlVisible(true);
     clearSubitemMarker();
 
     /* 進到景點層：把全區地點標記藏起來，圖例顯示城市景點圖例 */
@@ -1579,6 +1640,7 @@ async function initApp() {
   }).addTo(map);
 
   renderMapLegend("overview");
+  initOverviewControl();
   setupPanelHandle();
   map.on("zoomend moveend", () => {
     requestAnimationFrame(updateMapLabelsLayout);

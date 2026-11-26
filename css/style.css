@@ -85,8 +85,8 @@
   --color-shadow: var(--palette-shadow);
   --color-label-bg: var(--palette-label-bg);
 
-  /* 底圖降彩度濾鏡（D40）：輕 saturate(0.85)、中 saturate(0.7) brightness(1.03)、重 saturate(0.55) brightness(1.05)，預設用「中」 */
-  --map-tile-filter: saturate(0.7) brightness(1.03);
+  /* 底圖降彩度濾鏡（D40 修訂） */
+  --map-tile-filter: saturate(0.5) brightness(1.06) contrast(0.92);
 }
 
 @media (min-width: 768px) {
@@ -168,6 +168,58 @@ body {
 
 .wishlist-fab:hover {
   background-color: var(--color-badge-bg);
+}
+
+/* 左上角縮放控制項下方「全區」按鈕（D46，樣式與 Leaflet 縮放按鈕一致） */
+.leaflet-top.leaflet-left .leaflet-control-overview {
+  margin-top: var(--space-1);
+}
+
+.leaflet-control-overview[hidden] {
+  display: none !important;
+}
+
+.leaflet-bar a.btn-map-overview {
+  width: auto;
+  height: auto;
+  min-width: 1.875rem;
+  padding: 3px var(--space-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background-color: var(--color-surface-white);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  line-height: 1.05;
+  text-decoration: none;
+}
+
+.leaflet-bar a.btn-map-overview:hover {
+  background-color: var(--color-bg-page);
+  color: var(--color-marker-major);
+}
+
+.overview-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.overview-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  display: block;
+}
+
+.overview-label {
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -804,6 +856,37 @@ body {
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   white-space: nowrap;
+}
+
+/* 疲累程度三格圖示（D45：輕鬆 ●○○、普通 ●●○、較累 ●●●） */
+.effort-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.effort-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.effort-cell.is-filled {
+  color: var(--color-marker-major);
+}
+
+.effort-cell.is-empty {
+  color: var(--color-text-secondary);
+  opacity: 0.65;
+}
+
+.effort-label-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
 }
 
 /* 景點卡細節 */
