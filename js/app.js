@@ -1119,7 +1119,10 @@ function renderCityCard(place) {
 
     return `
       <div class="spot-group">
-        <div class="spot-group-title">${escapeHtml(group.category)}</div>
+        <div class="spot-group-title">
+          <span>${escapeHtml(group.category)}</span>
+          <span class="spot-group-col-label">疲累度</span>
+        </div>
         <ul class="spot-list">${listHtml}</ul>
       </div>
     `;

@@ -35,7 +35,7 @@
 2. **疲累程度改成三格圖示（D45）**：
    - 在 `js/app.js` 新增 `EFFORT_LEVEL_MAP`（`輕鬆: 1`、`普通: 2`、`較累: 3`）與 `renderEffortHtml(effortStr, showText)`：
      - 使用圓點三格（`●○○`、`●●○`、`●●●`，不使用 `★`），外層容器加上 `role="img" aria-label="疲累程度：<程度>"`。
-     - 城市卡景點列表右側呼叫 `renderEffortHtml(attr.effort, false)` 只顯示三格圖示；景點卡「疲累程度」列呼叫 `renderEffortHtml(attraction.effort, true)` 在三格圖示後保留文字（如 `●○○ 輕鬆`、`●●○ 普通`、`●●● 較累`）。
+     - 城市卡景點列表右側呼叫 `renderEffortHtml(attr.effort, false)` 只顯示三格圖示，並在每個分類標題列（`.spot-group-title`）右側對齊加上「疲累度」欄位表頭（`.spot-group-col-label`）；景點卡「疲累程度」列呼叫 `renderEffortHtml(attraction.effort, true)` 在三格圖示後保留文字（如 `●○○ 輕鬆`、`●●○ 普通`、`●●● 較累`）。
      - 在 `css/style.css` 設定實心格 `.effort-cell.is-filled` 使用 `var(--color-marker-major)`、空心格 `.effort-cell.is-empty` 使用 `var(--color-text-secondary)`，無寫死色碼。
 3. **回全區按鈕（D46）**：
    - 在 `js/app.js` 新增 `HOME_SVG` 與 `initOverviewControl()`（Leaflet `topleft` 控制項，位於縮放按鈕下方，沿用 `.leaflet-bar` 樣式，內含房子 SVG 圖示＋「全區」文字，連結至 `#/`）。
