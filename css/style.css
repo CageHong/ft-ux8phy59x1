@@ -12,13 +12,11 @@
   --text-sm: 0.875rem;           /* 14px */
   --text-map-desktop: 0.9375rem; /* 15px */
   --text-base: 1rem;             /* 16px */
-  --text-map-major-desktop: 1.0625rem; /* 17px */
   --text-lg: 1.125rem;           /* 18px */
   --text-xl: 1.375rem;           /* 22px */
 
-  /* 地圖標籤語意字級：手機預設（地名與景點至少 14px，主要城市再大一級 16px） */
+  /* 地圖標籤語意字級：手機預設 14px（主要城市與次要城市、郊外、景點皆一致） */
   --font-size-map-label: var(--text-sm);
-  --font-size-map-label-major: var(--text-base);
 
   /* 間距 */
   --space-1: 0.25rem;     /* 4px */
@@ -76,6 +74,8 @@
   --color-marker-minor: var(--palette-marker-minor);
   --color-marker-countryside: var(--palette-marker-countryside);
   --color-marker-airport: var(--palette-marker-airport);
+  --color-label-major-bg: var(--palette-marker-major);
+  --color-label-major-text: var(--palette-white);
   --color-surface-white: var(--palette-white);
   --color-border: var(--palette-border-warm);
   --color-border-subtle: var(--palette-border-subtle);
@@ -88,9 +88,8 @@
 
 @media (min-width: 768px) {
   :root {
-    /* 電腦版地圖標籤字級：一般至少 15px，主要城市再大一級 17px */
+    /* 電腦版地圖標籤字級：統一為 15px */
     --font-size-map-label: var(--text-map-desktop);
-    --font-size-map-label-major: var(--text-map-major-desktop);
   }
 }
 
@@ -204,13 +203,22 @@ body {
 }
 
 .legend-swatch-major {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 0.8125rem;
+  height: 0.8125rem;
   border-radius: var(--radius-pill);
   background-color: var(--color-marker-major);
   border: 2px solid var(--color-surface-white);
   box-shadow: 0 1px 2px var(--color-shadow);
   display: inline-block;
+}
+
+.legend-label-major {
+  background-color: var(--color-label-major-bg);
+  color: var(--color-label-major-text);
+  font-weight: 700;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  line-height: 1.25;
 }
 
 .legend-swatch-minor {
@@ -894,7 +902,7 @@ body {
   justify-content: center;
 }
 
-/* 次要城市與郊外維持原本大小（13px） */
+/* 主要城市、次要城市與郊外圓點大小一致（13px / 0.8125rem） */
 .place-pin-dot {
   width: 0.8125rem;
   height: 0.8125rem;
@@ -903,12 +911,8 @@ body {
   box-shadow: 0 1px 4px var(--color-shadow);
 }
 
-/* 主要城市圓點明顯大一點（22px） */
 .place-pin-dot.type-major {
-  width: 1.375rem;
-  height: 1.375rem;
   background-color: var(--color-marker-major);
-  border: 2.5px solid var(--color-surface-white);
 }
 
 .place-pin-dot.type-minor {
@@ -940,7 +944,7 @@ body {
   display: block;
 }
 
-/* 常駐地名標籤與景點標籤（手機 >= 14px，電腦 >= 15px；主要城市再大一級並加粗） */
+/* 常駐地名標籤與景點標籤（手機 14px，電腦 15px；主要城市反白粗體、字級一致） */
 .place-label,
 .attr-label {
   position: absolute;
@@ -961,10 +965,10 @@ body {
 }
 
 .place-label.is-major {
-  font-size: var(--font-size-map-label-major);
+  background-color: var(--color-label-major-bg);
+  color: var(--color-label-major-text);
+  border-color: var(--color-label-major-bg);
   font-weight: 700;
-  border-width: 1.5px;
-  border-color: var(--color-marker-major);
 }
 
 .place-label.is-airport {
@@ -985,29 +989,11 @@ body {
   border-color: var(--color-btn-want-bg);
 }
 
-/* 當空間不足無法零重疊時，只藏文字與引線、保留圓點 */
+/* 當空間不足無法零重疊時，只藏文字、保留圓點 */
 .place-label.is-hidden-label,
 .attr-label.is-hidden-label {
   visibility: hidden;
   pointer-events: none;
-}
-
-.place-leader-svg {
-  position: absolute;
-  left: 0.8125rem;
-  top: 0.8125rem;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.place-leader-line {
-  stroke: var(--color-text-secondary);
-  stroke-width: 1;
-  stroke-dasharray: 2, 1.5;
-  opacity: 0.65;
 }
 
 /* 城市內景點標記（一般 vs 重要 vs 已加入想去列表） */

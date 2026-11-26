@@ -132,7 +132,7 @@ function renderMapLegend(mode) {
     legendEl.innerHTML = `
       <span class="legend-item">
         <span class="legend-swatch-major" aria-hidden="true"></span>
-        <span>主要城市</span>
+        <span class="legend-label-major">主要城市</span>
       </span>
       <span class="legend-item">
         <span class="legend-swatch-minor" aria-hidden="true"></span>
@@ -151,7 +151,7 @@ function renderMapLegend(mode) {
 }
 
 /* ==========================================================================
-   3. 標籤防重疊排版與優先序隱藏機制（通用於全區地名與城市內景點）
+   3. 標籤防重疊排版與優先序隱藏機制（緊貼 8 方位，通用於全區地名與城市內景點）
    ========================================================================== */
 function rectsOverlap(r1, r2, pad = 2) {
   return !(
@@ -162,7 +162,7 @@ function rectsOverlap(r1, r2, pad = 2) {
   );
 }
 
-function runCollisionFreeLabelLayout(items, pinObstacles) {
+function runCollisionFreeLabelLayout(items) {
   if (!map || items.length === 0) return;
 
   const mapSize = map.getSize();
@@ -172,116 +172,73 @@ function runCollisionFreeLabelLayout(items, pinObstacles) {
   const occlusion = getMobilePanelOcclusionHeight();
   const visibleBottom = Math.max(120, mapH - occlusion - 6);
 
-  const centroidX = items.reduce((s, it) => s + it.pt.x, 0) / items.length;
-  const centroidY = items.reduce((s, it) => s + it.pt.y, 0) / items.length;
-
   const placedLabelRects = [];
-  const radii = [12, 18, 26, 36, 48];
-  const angleSteps = [
-    0, Math.PI, -Math.PI / 2, Math.PI / 2,
-    -Math.PI / 4, Math.PI / 4, -3 * Math.PI / 4, 3 * Math.PI / 4,
-    -Math.PI / 6, Math.PI / 6, -5 * Math.PI / 6, 5 * Math.PI / 6,
-    -Math.PI / 3, Math.PI / 3, -2 * Math.PI / 3, 2 * Math.PI / 3
-  ];
+  /* 標籤最近邊緣距離標記邊緣固定 4px（不超過 6px），斜角為 3px（對角距離約 4.2px <= 6px） */
+  const CARDINAL_GAP = 4;
+  const DIAGONAL_GAP = 3;
 
   items.forEach(item => {
-    const { pt, w, h, labelEl, lineEl } = item;
-    const outAngle = Math.atan2(pt.y - centroidY, pt.x - centroidX);
+    const { pt, w, h, pinRadius, labelEl } = item;
+    const r = pinRadius || 7;
 
-    let bestCandidate = null;
-    let bestScore = Infinity;
+    /* 候選位置的順序嚴格固定：右、左、上、下、四個斜角（右上、左上、右下、左下） */
+    const candidates = [
+      /* 1. 右 */
+      { dx: r + CARDINAL_GAP, dy: Math.round(-h / 2) },
+      /* 2. 左 */
+      { dx: -(r + CARDINAL_GAP + w), dy: Math.round(-h / 2) },
+      /* 3. 上 */
+      { dx: Math.round(-w / 2), dy: -(r + CARDINAL_GAP + h) },
+      /* 4. 下 */
+      { dx: Math.round(-w / 2), dy: r + CARDINAL_GAP },
+      /* 5. 右上 */
+      { dx: r + DIAGONAL_GAP, dy: -(r + DIAGONAL_GAP + h) },
+      /* 6. 左上 */
+      { dx: -(r + DIAGONAL_GAP + w), dy: -(r + DIAGONAL_GAP + h) },
+      /* 7. 右下 */
+      { dx: r + DIAGONAL_GAP, dy: r + DIAGONAL_GAP },
+      /* 8. 左下 */
+      { dx: -(r + DIAGONAL_GAP + w), dy: r + DIAGONAL_GAP }
+    ];
 
-    for (const r of radii) {
-      for (const ang of angleSteps) {
-        const cosA = Math.cos(ang);
-        const sinA = Math.sin(ang);
+    let chosen = null;
 
-        let dx;
-        let dy;
-        if (Math.abs(cosA) > 0.45) {
-          dx = cosA > 0 ? r : -(r + w);
-        } else {
-          dx = -w / 2 + cosA * r * 0.6;
-        }
+    for (const cand of candidates) {
+      const rect = {
+        left: pt.x + cand.dx,
+        right: pt.x + cand.dx + w,
+        top: pt.y + cand.dy,
+        bottom: pt.y + cand.dy + h
+      };
 
-        if (Math.abs(sinA) > 0.45) {
-          dy = sinA > 0 ? r : -(r + h);
-        } else {
-          dy = -h / 2 + sinA * r * 0.4;
-        }
+      /* 檢查是否超出地圖可視邊界 */
+      if (rect.left < 4 || rect.right > mapW - 4 || rect.top < 4 || rect.bottom > visibleBottom) {
+        continue;
+      }
 
-        const rect = {
-          left: pt.x + dx,
-          right: pt.x + dx + w,
-          top: pt.y + dy,
-          bottom: pt.y + dy + h
-        };
-
-        /* 硬性零重疊檢查：標籤之間絕對不能重疊 */
-        let hasLabelOverlap = false;
-        for (const placed of placedLabelRects) {
-          if (rectsOverlap(rect, placed, 2)) {
-            hasLabelOverlap = true;
-            break;
-          }
-        }
-        if (hasLabelOverlap) continue;
-
-        /* 檢查是否超出地圖左右或上方邊界 */
-        if (rect.left < 4 || rect.right > mapW - 4 || rect.top < 4 || rect.bottom > visibleBottom) {
-          continue;
-        }
-
-        /* 檢查與標記圓點的重疊數（盡量避開圓點，若避不開則加懲罰分） */
-        let pinCollisions = 0;
-        for (const pinRect of pinObstacles) {
-          if (rectsOverlap(rect, pinRect, 1)) {
-            pinCollisions += 1;
-          }
-        }
-
-        const angleDiff = Math.abs(Math.atan2(Math.sin(ang - outAngle), Math.cos(ang - outAngle)));
-        const score = pinCollisions * 2000 + r * 14 + angleDiff * 8;
-
-        if (score < bestScore) {
-          bestScore = score;
-          bestCandidate = { dx: Math.round(dx), dy: Math.round(dy), rect, r };
-          if (pinCollisions === 0 && r <= 18) {
-            break;
-          }
+      /* 硬性零重疊檢查：標籤之間絕對不能重疊（圓點重疊沒關係） */
+      let hasLabelOverlap = false;
+      for (const placed of placedLabelRects) {
+        if (rectsOverlap(rect, placed, 2)) {
+          hasLabelOverlap = true;
+          break;
         }
       }
-      if (bestCandidate && bestScore < 350) {
-        break;
-      }
+      if (hasLabelOverlap) continue;
+
+      chosen = { dx: cand.dx, dy: cand.dy, rect };
+      break;
     }
 
-    if (bestCandidate) {
-      /* 找到零重疊位置 → 顯示標籤 */
-      placedLabelRects.push(bestCandidate.rect);
+    if (chosen) {
+      /* 找到第一個不重疊的緊貼位置 → 顯示標籤 */
+      placedLabelRects.push(chosen.rect);
       labelEl.classList.remove("is-hidden-label");
-      labelEl.style.setProperty("--label-dx", `${bestCandidate.dx}px`);
-      labelEl.style.setProperty("--label-dy", `${bestCandidate.dy}px`);
-
-      if (lineEl) {
-        if (bestCandidate.r >= 18) {
-          const nearestX = Math.max(bestCandidate.dx, Math.min(0, bestCandidate.dx + w));
-          const nearestY = Math.max(bestCandidate.dy, Math.min(0, bestCandidate.dy + h));
-          lineEl.setAttribute("x1", "0");
-          lineEl.setAttribute("y1", "0");
-          lineEl.setAttribute("x2", String(nearestX));
-          lineEl.setAttribute("y2", String(nearestY));
-          lineEl.style.display = "block";
-        } else {
-          lineEl.style.display = "none";
-        }
-      }
+      labelEl.style.setProperty("--label-dx", `${chosen.dx}px`);
+      labelEl.style.setProperty("--label-dy", `${chosen.dy}px`);
     } else {
-      /* 找不到零重疊位置 → 依優先序藏起標籤文字與引線（圓點保留） */
+      /* 所有緊貼位置都會重疊 → 依優先順序藏起標籤文字（圓點保留） */
       labelEl.classList.add("is-hidden-label");
-      if (lineEl) {
-        lineEl.style.display = "none";
-      }
     }
   });
 }
@@ -295,34 +252,26 @@ function updateMapLabelsLayout() {
     /* 優先順序嚴格依照任務要求：主要城市 > 次要城市 > 郊外 > 機場 */
     const placeTypePriority = { major: 0, minor: 1, countryside: 2, airport: 3 };
     const items = [];
-    const pinObstacles = [];
 
     placeWraps.forEach(wrap => {
       const placeId = wrap.getAttribute("data-place-id");
       const place = placeMap.get(placeId);
       const labelEl = wrap.querySelector(".place-label");
-      const lineEl = wrap.querySelector(".place-leader-line");
       if (!place || !labelEl) return;
 
-      /* 先暫時恢復計算尺寸 */
       const pt = map.latLngToContainerPoint([place.lat, place.lng]);
       const w = labelEl.offsetWidth || 56;
       const h = labelEl.offsetHeight || 22;
-      const pinRadius = place.type === "major" || place.type === "airport" ? 11 : 7;
+      /* 機場標記圓框半徑 11px，主要城市、次要城市、郊外圓點半徑皆為 6.5px（取 7px） */
+      const pinRadius = place.type === "airport" ? 11 : 7;
 
       items.push({
         priority: placeTypePriority[place.type] ?? 4,
         pt,
         w,
         h,
-        labelEl,
-        lineEl
-      });
-      pinObstacles.push({
-        left: pt.x - pinRadius,
-        right: pt.x + pinRadius,
-        top: pt.y - pinRadius,
-        bottom: pt.y + pinRadius
+        pinRadius,
+        labelEl
       });
     });
 
@@ -331,7 +280,7 @@ function updateMapLabelsLayout() {
       return a.pt.y - b.pt.y;
     });
 
-    runCollisionFreeLabelLayout(items, pinObstacles);
+    runCollisionFreeLabelLayout(items);
   }
 
   /* 2. 城市內景點標籤（當進入城市或景點層時） */
@@ -345,13 +294,11 @@ function updateMapLabelsLayout() {
     const activeAttrId = route.view === "attraction" ? route.attractionId : null;
 
     const items = [];
-    const pinObstacles = [];
 
     attrWraps.forEach(wrap => {
       const attrId = wrap.getAttribute("data-attr-id");
       const attr = place.attractions.find(a => a.id === attrId);
       const labelEl = wrap.querySelector(".attr-label");
-      const lineEl = wrap.querySelector(".place-leader-line");
       if (!attr || !labelEl) return;
 
       const pt = map.latLngToContainerPoint([attr.lat, attr.lng]);
@@ -374,14 +321,8 @@ function updateMapLabelsLayout() {
         pt,
         w,
         h,
-        labelEl,
-        lineEl
-      });
-      pinObstacles.push({
-        left: pt.x - pinRadius,
-        right: pt.x + pinRadius,
-        top: pt.y - pinRadius,
-        bottom: pt.y + pinRadius
+        pinRadius,
+        labelEl
       });
     });
 
@@ -390,7 +331,7 @@ function updateMapLabelsLayout() {
       return a.pt.y - b.pt.y;
     });
 
-    runCollisionFreeLabelLayout(items, pinObstacles);
+    runCollisionFreeLabelLayout(items);
   }
 }
 
@@ -503,9 +444,6 @@ function buildPlaceMarkers() {
       className: "place-marker-icon",
       html: `
         <div class="place-pin-wrap" data-place-id="${escapeHtml(place.id)}">
-          <svg class="place-leader-svg" aria-hidden="true">
-            <line class="place-leader-line" x1="0" y1="0" x2="0" y2="0" style="display:none"></line>
-          </svg>
           ${pinHtml}
           <span class="place-label ${extraLabelClass}">${escapeHtml(labelText)}</span>
         </div>
@@ -576,9 +514,6 @@ function renderAttractionMarkers(place, activeAttractionId = null) {
       className: "attraction-marker-icon",
       html: `
         <div class="attr-pin-wrap ${isActive ? "is-active" : ""}" data-attr-id="${escapeHtml(attr.id)}">
-          <svg class="place-leader-svg" aria-hidden="true">
-            <line class="place-leader-line" x1="0" y1="0" x2="0" y2="0" style="display:none"></line>
-          </svg>
           <div class="${pinClasses}">${starChar}</div>
           ${badgeHtml}
           <span class="${labelClasses}">${escapeHtml(labelPrefix + attr.name + labelSuffix)}</span>
@@ -1110,18 +1045,14 @@ function handleRoute() {
       renderMapLegend("city");
       renderAttractionMarkers(place, null);
       renderCityCard(place);
-      /* 若有景點，以所有景點的幾何中心定位（使全體景點落在上方可見地圖中央） */
-      const attrBounds = L.latLngBounds(place.attractions.map(a => [a.lat, a.lng]));
-      const attrCenter = attrBounds.getCenter();
-      focusMapPoint(attrCenter.lat, attrCenter.lng, targetZoom);
     } else {
       /* 尚無景點的「內容準備中」地點：保留該地點在全區圖層的位置顯示 */
       clearAttractionMarkers();
       showPlaceMarkersLayer();
       renderMapLegend("overview");
       renderPreparingCard(place);
-      focusMapPoint(place.lat, place.lng, targetZoom);
     }
+    focusMapPoint(place.lat, place.lng, targetZoom);
     return;
   }
 
