@@ -84,6 +84,9 @@
   --color-disabled-bg: var(--palette-disabled-bg);
   --color-shadow: var(--palette-shadow);
   --color-label-bg: var(--palette-label-bg);
+
+  /* 底圖降彩度濾鏡（D40）：輕 saturate(0.85)、中 saturate(0.7) brightness(1.03)、重 saturate(0.55) brightness(1.05)，預設用「中」 */
+  --map-tile-filter: saturate(0.7) brightness(1.03);
 }
 
 @media (min-width: 768px) {
@@ -136,6 +139,11 @@ body {
   width: 100%;
   height: 100%;
   z-index: 1;
+}
+
+/* 對 Leaflet 圖磚圖層套用降彩度濾鏡（D40），不影響標記與標籤 */
+.leaflet-tile-pane {
+  filter: var(--map-tile-filter);
 }
 
 /* 常駐「想去列表（n）」按鈕：右上角，不擋左上縮放與下方卡片 */
@@ -1058,6 +1066,7 @@ body {
 }
 
 /* 常駐地名標籤與景點標籤（手機 14px，電腦 15px；主要城市反白粗體、字級一致） */
+/* pointer-events: none 讓被 ★ 標籤蓋住的一般景點圓點仍可點擊進入景點卡（D39） */
 .place-label,
 .attr-label {
   position: absolute;
@@ -1073,7 +1082,7 @@ body {
   font-weight: 600;
   line-height: 1.25;
   box-shadow: 0 1px 3px var(--color-shadow);
-  pointer-events: auto;
+  pointer-events: none;
   transform: translate(var(--label-dx, 0.75rem), var(--label-dy, -50%));
 }
 

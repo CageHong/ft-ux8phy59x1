@@ -224,12 +224,11 @@ function runCollisionFreeLabelLayout(items) {
   const CARDINAL_GAP = 4;
   const DIAGONAL_GAP = 3;
 
-  items.forEach(item => {
-    const { pt, w, h, pinRadius, labelEl } = item;
+  function buildItemCandidates(item) {
+    const { pt, w, h, pinRadius } = item;
     const r = pinRadius || 7;
-
     /* 候選位置的順序嚴格固定：右、左、上、下、四個斜角（右上、左上、右下、左下） */
-    const candidates = [
+    return [
       /* 1. 右 */
       { dx: r + CARDINAL_GAP, dy: Math.round(-h / 2) },
       /* 2. 左 */
@@ -247,10 +246,60 @@ function runCollisionFreeLabelLayout(items) {
       /* 8. 左下 */
       { dx: -(r + DIAGONAL_GAP + w), dy: r + DIAGONAL_GAP }
     ];
+  }
 
-    let chosen = null;
+  /* 預先計算每個項目的有效候選方位數（不超出邊界、不碰浮動按鈕、不碰 ★ 重點圓點），同優先序時讓受限較多的項目（例如較寬或夾在邊界與其他 ★ 圓點間的 ★ 標籤）先挑位置 */
+  items.forEach(item => {
+    const cands = buildItemCandidates(item);
+    let validCount = 0;
+    for (const cand of cands) {
+      const rect = {
+        left: item.pt.x + cand.dx,
+        right: item.pt.x + cand.dx + item.w,
+        top: item.pt.y + cand.dy,
+        bottom: item.pt.y + cand.dy + item.h
+      };
+      if (rect.left < 4 || rect.right > mapW - 4 || rect.top < 4 || rect.bottom > visibleBottom) {
+        continue;
+      }
+      let blocked = false;
+      for (const uiObs of uiControlObstacles) {
+        if (rectsOverlap(rect, uiObs, 2)) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) continue;
+      for (const pinObs of allPinObstacles) {
+        if (pinObs.item === item) continue;
+        if (rectsOverlap(rect, pinObs.rect, 2)) {
+          if (pinObs.item.isImportantPin || !item.canCoverNormalPins) {
+            blocked = true;
+            break;
+          }
+        }
+      }
+      if (!blocked) validCount++;
+    }
+    item.validCandidateCount = validCount;
+  });
 
-    for (const cand of candidates) {
+  items.sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority;
+    if (a.canCoverNormalPins && b.canCoverNormalPins && a.validCandidateCount !== b.validCandidateCount) {
+      return a.validCandidateCount - b.validCandidateCount;
+    }
+    return a.pt.y - b.pt.y;
+  });
+
+  items.forEach(item => {
+    const { pt, w, h, labelEl } = item;
+    const candidates = buildItemCandidates(item);
+
+    const chosenCandidates = [];
+
+    for (let candIdx = 0; candIdx < candidates.length; candIdx++) {
+      const cand = candidates[candIdx];
       const rect = {
         left: pt.x + cand.dx,
         right: pt.x + cand.dx + w,
@@ -273,18 +322,7 @@ function runCollisionFreeLabelLayout(items) {
       }
       if (hasUiOverlap) continue;
 
-      /* 1. 檢查是否蓋住任何其他標記的圓點（含最終沒顯示標籤的標記） */
-      let hasPinOverlap = false;
-      for (const pinObs of allPinObstacles) {
-        if (pinObs.item === item) continue;
-        if (rectsOverlap(rect, pinObs.rect, 2)) {
-          hasPinOverlap = true;
-          break;
-        }
-      }
-      if (hasPinOverlap) continue;
-
-      /* 2. 硬性零重疊檢查：標籤之間絕對不能重疊 */
+      /* 1. 硬性零重疊檢查：標籤之間絕對不能重疊 */
       let hasLabelOverlap = false;
       for (const placed of placedLabelRects) {
         if (rectsOverlap(rect, placed, 2)) {
@@ -294,8 +332,49 @@ function runCollisionFreeLabelLayout(items) {
       }
       if (hasLabelOverlap) continue;
 
-      chosen = { dx: cand.dx, dy: cand.dy, rect };
-      break;
+      /* 2. 檢查與其他標記圓點的重疊情況 */
+      let hasImportantPinOverlap = false;
+      let normalPinOverlapCount = 0;
+
+      for (const pinObs of allPinObstacles) {
+        if (pinObs.item === item) continue;
+        if (rectsOverlap(rect, pinObs.rect, 2)) {
+          if (pinObs.item.isImportantPin) {
+            hasImportantPinOverlap = true;
+            break;
+          } else {
+            normalPinOverlapCount++;
+          }
+        }
+      }
+
+      /* 無論哪種標籤，都不能蓋住 ★ 重點圓點（或全區地點圓點、查看中／子項目圓點） */
+      if (hasImportantPinOverlap) continue;
+
+      if (item.canCoverNormalPins) {
+        /* ★ 標籤與查看中的景點：先找不壓到任何圓點的方位；找不到時可蓋住一般景點圓點（選蓋到最少圓點的方位） */
+        if (normalPinOverlapCount === 0) {
+          chosenCandidates.push({ dx: cand.dx, dy: cand.dy, rect, normalPinOverlapCount: 0, candIdx });
+          break;
+        }
+        chosenCandidates.push({ dx: cand.dx, dy: cand.dy, rect, normalPinOverlapCount, candIdx });
+      } else {
+        /* 一般／已加入景點的標籤：避開所有圓點 */
+        if (normalPinOverlapCount > 0) continue;
+        chosenCandidates.push({ dx: cand.dx, dy: cand.dy, rect, normalPinOverlapCount: 0, candIdx });
+        break;
+      }
+    }
+
+    let chosen = null;
+    if (chosenCandidates.length > 0) {
+      chosenCandidates.sort((a, b) => {
+        if (a.normalPinOverlapCount !== b.normalPinOverlapCount) {
+          return a.normalPinOverlapCount - b.normalPinOverlapCount;
+        }
+        return a.candIdx - b.candIdx;
+      });
+      chosen = chosenCandidates[0];
     }
 
     if (chosen) {
@@ -339,7 +418,9 @@ function updateMapLabelsLayout() {
         w,
         h,
         pinRadius,
-        labelEl
+        labelEl,
+        isImportantPin: true,
+        canCoverNormalPins: false
       });
     });
 
@@ -379,7 +460,9 @@ function updateMapLabelsLayout() {
           w,
           h,
           pinRadius: 6,
-          labelEl
+          labelEl,
+          isImportantPin: true,
+          canCoverNormalPins: true
         });
       }
     }
@@ -405,13 +488,17 @@ function updateMapLabelsLayout() {
         priority = 2;
       }
 
+      const isActiveOrImportant = attr.id === activeAttrId || Boolean(attr.important);
+
       items.push({
         priority,
         pt,
         w,
         h,
         pinRadius,
-        labelEl
+        labelEl,
+        isImportantPin: isActiveOrImportant,
+        canCoverNormalPins: isActiveOrImportant
       });
     });
 
