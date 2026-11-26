@@ -837,6 +837,13 @@ body {
   text-align: right;
 }
 
+.ext-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 .gmaps-link {
   display: inline-flex;
   align-items: center;

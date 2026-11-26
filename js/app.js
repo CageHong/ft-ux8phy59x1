@@ -932,6 +932,52 @@ function renderOverviewPanel() {
   `;
 }
 
+function renderAirportCard(place) {
+  openPanel(false);
+  setPanelNavigation(
+    [
+      { label: "全區", href: "#/" },
+      { label: place.name }
+    ],
+    "#/"
+  );
+
+  const localHtml = place.nameLocal
+    ? ` <span class="en-place">${escapeHtml(place.nameLocal)}</span>`
+    : "";
+
+  const tags = [];
+  if (place.direct) {
+    const directClass = place.direct === "需轉機" ? "meta-tag" : "meta-tag tag-direct";
+    tags.push(`<span class="${directClass}">${escapeHtml(place.direct)}</span>`);
+  }
+  const tagsHtml = tags.length > 0 ? `<div class="meta-tags">${tags.join("")}</div>` : "";
+
+  let transportHtml = "";
+  if (Array.isArray(place.transport) && place.transport.length > 0) {
+    const items = place.transport.map(t =>
+      `<li>到${escapeHtml(t.to)}：${escapeHtml(t.mode)}${escapeHtml(t.time)}</li>`
+    ).join("");
+    transportHtml = `
+      <div class="transport-box">
+        <div class="transport-title">到市區／城市</div>
+        <ul class="transport-list">${items}</ul>
+      </div>
+    `;
+  }
+
+  const contentEl = document.getElementById("panel-content");
+  contentEl.innerHTML = `
+    <div class="card-title-row">
+      <h1 class="card-title">${escapeHtml(place.name)}${localHtml}</h1>
+      ${tagsHtml}
+    </div>
+    ${place.summary ? `<p class="card-summary">${escapeHtml(place.summary)}</p>` : ""}
+    ${transportHtml}
+  `;
+  contentEl.scrollTop = 0;
+}
+
 function renderPreparingCard(place) {
   openPanel(false);
   setPanelNavigation(
@@ -1131,18 +1177,26 @@ function renderAttractionCard(place, attraction) {
     `;
   }
 
-  /* 主題項目或無座標景點沒有整體的 Google 地圖連結 */
-  let gmapsBlockHtml = "";
+  /* 主題項目或無座標景點沒有整體的 Google 地圖連結；有 website 時加「官網 ↗」（D42） */
+  const extLinks = [];
   if (!attraction.theme && hasValidCoords(attraction)) {
     const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(attraction.lat)},${encodeURIComponent(attraction.lng)}`;
-    gmapsBlockHtml = `
-      <div>
-        <a class="gmaps-link" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">
-          在 Google 地圖開啟 ↗
-        </a>
-      </div>
-    `;
+    extLinks.push(`
+      <a class="gmaps-link" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">
+        在 Google 地圖開啟 ↗
+      </a>
+    `);
   }
+  if (attraction.website && String(attraction.website).trim() !== "") {
+    extLinks.push(`
+      <a class="gmaps-link website-link" href="${escapeHtml(String(attraction.website).trim())}" target="_blank" rel="noopener noreferrer">
+        官網 ↗
+      </a>
+    `);
+  }
+  const extLinksBlockHtml = extLinks.length > 0
+    ? `<div class="ext-links-row">${extLinks.join("")}</div>`
+    : "";
 
   const inWishlist = isAttractionInWishlist(attraction.id);
 
@@ -1170,7 +1224,7 @@ function renderAttractionCard(place, attraction) {
         <span class="detail-value"><span class="effort-tag">${escapeHtml(attraction.effort || "—")}</span></span>
       </div>
     </div>
-    ${gmapsBlockHtml}
+    ${extLinksBlockHtml}
     <button type="button" id="btn-want-toggle" class="btn-want-toggle ${inWishlist ? "state-added" : "state-default"}">
       ${inWishlist ? "✓ 已加入（再按一次移除）" : "〔這個想去〕"}
     </button>
@@ -1416,6 +1470,16 @@ function handleRoute() {
         const attrBounds = L.latLngBounds(validAttrs.map(a => [a.lat, a.lng]));
         focusMapBounds(attrBounds, [36, 36]);
       } else if (hasValidCoords(place)) {
+        const targetZoom = typeof place.zoom === "number" ? place.zoom : 13;
+        focusMapPoint(place.lat, place.lng, targetZoom);
+      }
+    } else if (place.type === "airport") {
+      /* 機場層：保留全區圖層標記，縮放到機場並渲染機場卡 */
+      clearAttractionMarkers();
+      showPlaceMarkersLayer();
+      renderMapLegend("overview");
+      renderAirportCard(place);
+      if (hasValidCoords(place)) {
         const targetZoom = typeof place.zoom === "number" ? place.zoom : 13;
         focusMapPoint(place.lat, place.lng, targetZoom);
       }
