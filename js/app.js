@@ -193,6 +193,7 @@ function togglePlaceNights(placeId, choice) {
   } catch (_e) {
     /* ignore */
   }
+  updateWishlistBadge();
   return mapObj[placeId] || "";
 }
 
@@ -200,7 +201,8 @@ function updateWishlistBadge() {
   const countEl = document.getElementById("wishlist-count");
   if (countEl) {
     const validIds = getWishlistItems().filter(id => attractionLookup.has(id));
-    countEl.textContent = String(validIds.length);
+    const nightsCount = Object.keys(getNightsMap()).length;
+    countEl.textContent = String(validIds.length + nightsCount);
   }
 }
 
@@ -1481,11 +1483,12 @@ function renderWishlistPanel() {
     `;
   }).join("");
 
-  const contentEl = document.getElementById("panel-content");
-  contentEl.innerHTML = `
-    <div class="card-title-row">
-      <h1 class="card-title">想去列表（${validEntries.length}）</h1>
-    </div>
+    const countTotal = validEntries.length + Object.keys(nightsMap).length;
+    const contentEl = document.getElementById("panel-content");
+    contentEl.innerHTML = `
+      <div class="card-title-row">
+        <h1 class="card-title">想去列表（${countTotal}）</h1>
+      </div>
     <div class="form-field">
       <div class="form-label">你的名字</div>
       <div class="choice-btn-group" role="group" aria-label="你的名字">
