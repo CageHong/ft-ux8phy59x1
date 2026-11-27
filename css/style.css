@@ -1222,7 +1222,8 @@ body {
   transform: translate(var(--label-dx, 0.75rem), var(--label-dy, -50%));
 }
 
-.place-label.is-major {
+.place-label.is-major,
+.attr-pin-wrap.is-active .attr-label {
   background-color: var(--color-label-major-bg);
   color: var(--color-label-major-text);
   border-color: var(--color-label-major-bg);
@@ -1245,6 +1246,11 @@ body {
 .attr-label.is-added {
   border-width: 1.5px;
   border-color: var(--color-btn-want-bg);
+}
+
+/* 查看中景點的標籤反白時，邊框統一與底色相同（蓋過 .is-added 的橘紅框） */
+.attr-pin-wrap.is-active .attr-label {
+  border-color: var(--color-label-major-bg);
 }
 
 /* 當空間不足無法零重疊時，只藏文字、保留圓點 */
