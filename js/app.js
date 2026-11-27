@@ -16,9 +16,14 @@ const CATEGORY_ORDER = [
 const STORAGE_KEY_ITEMS = "familytrip_wishlist_items";
 const STORAGE_KEY_NAME = "familytrip_wishlist_name";
 const STORAGE_KEY_NIGHTS = "familytrip_nights";
+const STORAGE_KEY_EXTRA = "familytrip_extra";
 
 const DEFAULT_WHO_CHOICES = ["爸", "媽", "姊"];
 const DEFAULT_NIGHTS_CHOICES = ["不去", "當天來回", "1 晚", "2 晚"];
+/* 郊外晚數「不去」常數（要和 nightsChoices 的第一個選項一致，不計入想去列表數字） */
+const NIGHTS_NOT_GOING = DEFAULT_NIGHTS_CHOICES[0];
+const DEFAULT_CITY_CHOICES = ["布拉格", "維也納", "布達佩斯", "斯徒加特", "慕尼黑", "薩爾斯堡"];
+const DEFAULT_DAYS_CHOICES = ["7 天以內", "8～10 天", "11～12 天", "13～14 天"];
 
 /* 機場飛機 inline SVG（不使用 emoji，確保跨平台顯示一致） */
 const AIRPLANE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`;
@@ -65,6 +70,7 @@ let activeSubitemData = null; // { placeId, attractionId, index, subitem }
 let currentAttractionPlaceId = null;
 let currentFocusTarget = null; // { lat, lng, zoom } 或 { type: "bounds", bounds, extraPadding }
 let lastNonListHash = "#/";
+let wishlistActiveTab = "spots"; // "spots" | "extra"
 
 function hasValidCoords(obj) {
   return Boolean(
@@ -91,6 +97,75 @@ function getNightsChoices() {
     return formConfig.nightsChoices;
   }
   return DEFAULT_NIGHTS_CHOICES;
+}
+
+function getCityChoices() {
+  if (formConfig && Array.isArray(formConfig.cityChoices) && formConfig.cityChoices.length > 0) {
+    return formConfig.cityChoices;
+  }
+  return DEFAULT_CITY_CHOICES;
+}
+
+function getDaysChoices() {
+  if (formConfig && Array.isArray(formConfig.daysChoices) && formConfig.daysChoices.length > 0) {
+    return formConfig.daysChoices;
+  }
+  return DEFAULT_DAYS_CHOICES;
+}
+
+function getExtraData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_EXTRA);
+    if (!raw) return { city: "", days: "", notes: "" };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { city: "", days: "", notes: "" };
+    }
+    const cityChoices = getCityChoices();
+    const daysChoices = getDaysChoices();
+    const city = (typeof parsed.city === "string" && cityChoices.includes(parsed.city)) ? parsed.city : "";
+    const days = (typeof parsed.days === "string" && daysChoices.includes(parsed.days)) ? parsed.days : "";
+    const notes = typeof parsed.notes === "string" ? parsed.notes : "";
+    return { city, days, notes };
+  } catch (_e) {
+    return { city: "", days: "", notes: "" };
+  }
+}
+
+function saveExtraData(partial) {
+  const current = getExtraData();
+  const next = {
+    city: partial && typeof partial.city === "string" ? partial.city : current.city,
+    days: partial && typeof partial.days === "string" ? partial.days : current.days,
+    notes: partial && typeof partial.notes === "string" ? partial.notes : current.notes
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY_EXTRA, JSON.stringify(next));
+  } catch (_e) {
+    /* ignore */
+  }
+  return next;
+}
+
+function toggleExtraChoice(field, choice) {
+  const current = getExtraData();
+  const nextVal = current[field] === choice ? "" : choice;
+  saveExtraData({ [field]: nextVal });
+  return nextVal;
+}
+
+function countExtraFilled(extraObj) {
+  const data = extraObj || getExtraData();
+  let count = 0;
+  if (data.city) count++;
+  if (data.days) count++;
+  if (data.notes && data.notes.trim() !== "") count++;
+  return count;
+}
+
+function countPositiveNights(nightsMap) {
+  if (!nightsMap || typeof nightsMap !== "object") return 0;
+  return Object.values(nightsMap).filter(val => Boolean(val) && val !== NIGHTS_NOT_GOING).length;
 }
 
 function getWishlistItems() {
@@ -201,7 +276,7 @@ function updateWishlistBadge() {
   const countEl = document.getElementById("wishlist-count");
   if (countEl) {
     const validIds = getWishlistItems().filter(id => attractionLookup.has(id));
-    const nightsCount = Object.keys(getNightsMap()).length;
+    const nightsCount = countPositiveNights(getNightsMap());
     countEl.textContent = String(validIds.length + nightsCount);
   }
 }
@@ -1379,7 +1454,7 @@ function renderAttractionCard(place, attraction) {
   }
 }
 
-function buildPrefilledFormUrl(userName, selectedEntries, nightsMap) {
+function buildPrefilledFormUrl(userName, selectedEntries, nightsMap, extraData) {
   if (!formConfig || !formConfig.formUrl) return "";
   const params = [`usp=pp_url`];
   if (formConfig.who && userName) {
@@ -1396,7 +1471,7 @@ function buildPrefilledFormUrl(userName, selectedEntries, nightsMap) {
     });
   });
 
-  /* 郊外點想住幾晚：有選才放 */
+  /* 郊外點想住幾晚：有選才放（含「不去」照樣預填到表單） */
   placesData.forEach(place => {
     if (place.type !== "countryside") return;
     const nightChoice = nightsMap && nightsMap[place.id];
@@ -1405,6 +1480,18 @@ function buildPrefilledFormUrl(userName, selectedEntries, nightsMap) {
       params.push(`${nightEntryKey}=${encodeURIComponent(nightChoice)}`);
     }
   });
+
+  /* 其他問題：最想去的城市、總天數、還有什麼想說的（有填才放，全部 encodeURIComponent） */
+  const extra = extraData || getExtraData();
+  if (formConfig.city && extra.city) {
+    params.push(`${formConfig.city}=${encodeURIComponent(extra.city)}`);
+  }
+  if (formConfig.days && extra.days) {
+    params.push(`${formConfig.days}=${encodeURIComponent(extra.days)}`);
+  }
+  if (formConfig.notes && extra.notes && extra.notes.trim() !== "") {
+    params.push(`${formConfig.notes}=${encodeURIComponent(extra.notes)}`);
+  }
 
   return `${formConfig.formUrl}?${params.join("&")}`;
 }
@@ -1425,7 +1512,7 @@ function renderWishlistPanel() {
     .filter(Boolean);
   const nightsMap = getNightsMap();
 
-  /* 依地點分組（維持 placesData 順序）；只選了晚數、沒勾景點的郊外點也要出現在列表 */
+  /* 依地點分組（維持 placesData 順序）；只選了晚數（含「不去」）、沒勾景點的郊外點也要出現在列表 */
   const placeGroups = [];
   placesData.forEach(place => {
     const items = validEntries.filter(e => e.place.id === place.id);
@@ -1483,20 +1570,91 @@ function renderWishlistPanel() {
     `;
   }).join("");
 
-    const countTotal = validEntries.length + Object.keys(nightsMap).length;
-    const contentEl = document.getElementById("panel-content");
-    contentEl.innerHTML = `
-      <div class="card-title-row">
-        <h1 class="card-title">想去列表（${countTotal}）</h1>
-      </div>
+  const extra = getExtraData();
+  const extraCount = countExtraFilled(extra);
+
+  const cityButtonsHtml = getCityChoices().map(choice => {
+    const isSelected = choice === extra.city;
+    return `
+      <button
+        type="button"
+        class="choice-btn ${isSelected ? "is-selected" : ""}"
+        data-extra-city="${escapeHtml(choice)}"
+        aria-pressed="${isSelected ? "true" : "false"}"
+      >${escapeHtml(choice)}</button>
+    `;
+  }).join("");
+
+  const daysButtonsHtml = getDaysChoices().map(choice => {
+    const isSelected = choice === extra.days;
+    return `
+      <button
+        type="button"
+        class="choice-btn ${isSelected ? "is-selected" : ""}"
+        data-extra-days="${escapeHtml(choice)}"
+        aria-pressed="${isSelected ? "true" : "false"}"
+      >${escapeHtml(choice)}</button>
+    `;
+  }).join("");
+
+  const isSpotsTab = wishlistActiveTab !== "extra";
+  const countTotal = validEntries.length + countPositiveNights(nightsMap);
+  const contentEl = document.getElementById("panel-content");
+  contentEl.innerHTML = `
+    <div class="card-title-row">
+      <h1 class="card-title">想去列表（${countTotal}）</h1>
+    </div>
     <div class="form-field">
-      <div class="form-label">你的名字</div>
-      <div class="choice-btn-group" role="group" aria-label="你的名字">
+      <div class="form-label">你是誰</div>
+      <div class="choice-btn-group" role="group" aria-label="你是誰">
         ${whoButtonsHtml}
       </div>
     </div>
-    <div id="wishlist-groups-wrap" class="attractions-section">
+    <div class="choice-btn-group wishlist-tabs" role="tablist" aria-label="想去列表分頁">
+      <button
+        type="button"
+        role="tab"
+        class="choice-btn ${isSpotsTab ? "is-selected" : ""}"
+        data-wishlist-tab="spots"
+        aria-selected="${isSpotsTab ? "true" : "false"}"
+      >想去的景點</button>
+      <button
+        type="button"
+        role="tab"
+        class="choice-btn ${!isSpotsTab ? "is-selected" : ""}"
+        data-wishlist-tab="extra"
+        aria-selected="${!isSpotsTab ? "true" : "false"}"
+      >
+        <span>其他問題</span>
+        <span id="extra-tab-badge" class="tab-filled-badge" ${extraCount > 0 ? "" : "hidden"}>${extraCount}</span>
+      </button>
+    </div>
+    <div id="wishlist-tab-spots" class="attractions-section" ${isSpotsTab ? "" : "hidden"}>
       ${groupsHtml}
+    </div>
+    <div id="wishlist-tab-extra" class="extra-questions-section" ${!isSpotsTab ? "" : "hidden"}>
+      <div class="form-field">
+        <div class="form-label">最想去的城市</div>
+        <div class="choice-btn-group" role="group" aria-label="最想去的城市">
+          ${cityButtonsHtml}
+        </div>
+      </div>
+      <div class="form-field">
+        <div class="form-label">總天數</div>
+        <div class="form-subhint">從台灣出發到回到台灣</div>
+        <div class="choice-btn-group" role="group" aria-label="總天數">
+          ${daysButtonsHtml}
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="extra-notes-input">還有什麼想說的</label>
+        <textarea
+          id="extra-notes-input"
+          class="form-textarea"
+          rows="4"
+          placeholder="例如：其他想去的景點、想做的事"
+        >${escapeHtml(extra.notes)}</textarea>
+      </div>
     </div>
     <div class="submit-block">
       <button type="button" id="btn-submit-form" class="btn-submit-form"></button>
@@ -1507,6 +1665,22 @@ function renderWishlistPanel() {
 
   const submitBtn = document.getElementById("btn-submit-form");
   const submitHint = document.getElementById("submit-hint");
+  const extraBadgeEl = document.getElementById("extra-tab-badge");
+  const tabSpotsEl = document.getElementById("wishlist-tab-spots");
+  const tabExtraEl = document.getElementById("wishlist-tab-extra");
+  const notesInputEl = document.getElementById("extra-notes-input");
+
+  function updateExtraTabBadge() {
+    if (!extraBadgeEl) return;
+    const filled = countExtraFilled();
+    if (filled > 0) {
+      extraBadgeEl.textContent = String(filled);
+      extraBadgeEl.hidden = false;
+    } else {
+      extraBadgeEl.textContent = "";
+      extraBadgeEl.hidden = true;
+    }
+  }
 
   function updateSubmitState() {
     const currentName = getUserName();
@@ -1543,7 +1717,7 @@ function renderWishlistPanel() {
 
     submitBtn.disabled = false;
     submitBtn.textContent = "送出選擇（開啟 Google 表單）";
-    submitHint.textContent = "會開啟 Google 表單，已經幫你勾好。最下面還有幾題（最想去的城市、天數、想說的話），填完按「提交」。";
+    submitHint.textContent = "會開啟 Google 表單，已經幫你填好。確認沒問題後按最下面的「提交」。";
   }
 
   contentEl.querySelectorAll("[data-who-choice]").forEach(btn => {
@@ -1560,12 +1734,64 @@ function renderWishlistPanel() {
     });
   });
 
+  contentEl.querySelectorAll("[data-wishlist-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tab = btn.getAttribute("data-wishlist-tab");
+      if (tab !== "spots" && tab !== "extra") return;
+      wishlistActiveTab = tab;
+      const showSpots = tab === "spots";
+      if (tabSpotsEl) tabSpotsEl.hidden = !showSpots;
+      if (tabExtraEl) tabExtraEl.hidden = showSpots;
+      contentEl.querySelectorAll("[data-wishlist-tab]").forEach(b => {
+        const isSel = b.getAttribute("data-wishlist-tab") === tab;
+        b.classList.toggle("is-selected", isSel);
+        b.setAttribute("aria-selected", isSel ? "true" : "false");
+      });
+    });
+  });
+
+  contentEl.querySelectorAll("[data-extra-city]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const choice = btn.getAttribute("data-extra-city");
+      if (!choice) return;
+      const nowSelected = toggleExtraChoice("city", choice);
+      contentEl.querySelectorAll("[data-extra-city]").forEach(b => {
+        const isSel = b.getAttribute("data-extra-city") === nowSelected;
+        b.classList.toggle("is-selected", isSel);
+        b.setAttribute("aria-pressed", isSel ? "true" : "false");
+      });
+      updateExtraTabBadge();
+    });
+  });
+
+  contentEl.querySelectorAll("[data-extra-days]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const choice = btn.getAttribute("data-extra-days");
+      if (!choice) return;
+      const nowSelected = toggleExtraChoice("days", choice);
+      contentEl.querySelectorAll("[data-extra-days]").forEach(b => {
+        const isSel = b.getAttribute("data-extra-days") === nowSelected;
+        b.classList.toggle("is-selected", isSel);
+        b.setAttribute("aria-pressed", isSel ? "true" : "false");
+      });
+      updateExtraTabBadge();
+    });
+  });
+
+  if (notesInputEl) {
+    /* 打字時只存 localStorage 與更新分頁旁的提醒，不重繪整個想去列表，避免游標跳掉或手機鍵盤收起 */
+    notesInputEl.addEventListener("input", () => {
+      saveExtraData({ notes: notesInputEl.value });
+      updateExtraTabBadge();
+    });
+  }
+
   submitBtn.addEventListener("click", () => {
     const currentName = getUserName();
     const currentNightsMap = getNightsMap();
     const hasSelections = validEntries.length > 0 || Object.keys(currentNightsMap).length > 0;
     if (!formConfig || !formConfig.formUrl || !currentName || !hasSelections) return;
-    const targetUrl = buildPrefilledFormUrl(currentName, validEntries, currentNightsMap);
+    const targetUrl = buildPrefilledFormUrl(currentName, validEntries, currentNightsMap, getExtraData());
     window.open(targetUrl, "_blank", "noopener,noreferrer");
   });
 
@@ -1663,6 +1889,7 @@ function handleRoute() {
   }
 
   if (route.view === "list") {
+    wishlistActiveTab = "spots";
     setOverviewControlVisible(true);
     clearSubitemMarker();
     renderWishlistPanel();

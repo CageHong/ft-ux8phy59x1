@@ -1107,6 +1107,65 @@ body {
   border-color: var(--color-marker-major);
 }
 
+/* 想去列表分頁切換與「其他問題」表單 */
+.wishlist-tabs .choice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.tab-filled-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-marker-major);
+  color: var(--color-label-major-text);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tab-filled-badge[hidden],
+.attractions-section[hidden],
+.extra-questions-section[hidden] {
+  display: none !important;
+}
+
+.extra-questions-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-subhint {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.form-textarea {
+  width: 100%;
+  max-width: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--color-marker-major);
+}
+
 .submit-block {
   display: flex;
   flex-direction: column;
