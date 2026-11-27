@@ -50,12 +50,17 @@ Siou 提供；交付方式之後定（目標：放進資料夾照規則命名即
 - 卡片位置：手機從下方滑出蓋半個畫面；電腦在側欄
 - 主題項目（D35）：`places.json` 標 `"theme": true`、沒有 `lat`/`lng`；沒有自己的座標，子項目是同類的幾個選擇；在列表照類別排，地圖只在點子項目時標點
 - 子項目（D34）：景點卡列出 `includes`；子項目不能單獨勾選；平常地圖不畫子項目的點，點了某個子項目才在地圖標出它（再點或關卡片就收起）
-- 想去列表與 Google 表單預填（D19、D48、D50）：
-  - 想去列表存在瀏覽器（localStorage：`familytrip_wishlist_items`、`familytrip_wishlist_name`、`familytrip_nights`）；只有 Siou 從 Google 試算表看到全部人的選擇
-  - 右上角「想去列表」按鈕的數字＝有效的勾選景點數＋有選「想住幾晚」的郊外地點數（選／取消晚數時立即更新）
-  - 「你的名字」為三個單選按鈕（取自 `data/form.json` 的 `whoChoices`：爸／媽／姊），選中樣式與〔這個想去〕「已加入」一致
-  - 郊外卡（`type: "countryside"`）在建議晚數標籤下方有「想住幾晚」四個按鈕（取自 `nightsChoices`：不去／當天來回／1 晚／2 晚，再按一次取消）；想去列表於該郊外點分組標題下顯示已選晚數，只選晚數未勾景點的郊外點也會列出
-  - 送出條件為已選名字且至少勾一個景點或選一個晚數；送出時依 `data/form.json` 產生預填網址（`?usp=pp_url&<who>=<名字>&<places[placeId]>=<景點 name>&<nights[placeId]>=<選項文字>`），最想去的城市、總天數、想說的話由家人在表單上填寫
+- 想去列表與 Google 表單預填（D19、D48、D50、D53）：
+  - 想去列表存在瀏覽器（localStorage：`familytrip_wishlist_items`、`familytrip_wishlist_name`、`familytrip_nights`、`familytrip_extra`）；只有 Siou 從 Google 試算表看到全部人的選擇
+  - 右上角「想去列表」按鈕和列表標題括號裡的數字＝有效的勾選景點數＋有選「想住幾晚」且不是「不去」的郊外地點數（選／取消晚數時立即更新；「不去」不計入數字，但在想去列表照樣顯示「想住幾晚：不去」，送出時照樣預填）
+  - 想去列表面板由上到下：
+    1. 「你是誰」三個單選按鈕（取自 `data/form.json` 的 `whoChoices`：爸／媽／姊，兩頁共用），選中樣式與〔這個想去〕「已加入」一致
+    2. 「想去的景點｜其他問題」兩個分頁切換按鈕（沿用 `.choice-btn` 一組，預設在「想去的景點」，切換不改網址 hash；「其他問題」有填內容時在按鈕旁顯示提醒徽章）
+    3. 分頁內容：
+       - 想去的景點：勾選的景點與郊外「想住幾晚」清單（郊外卡 `type: "countryside"` 在建議晚數標籤下方有「想住幾晚」四個按鈕，取自 `nightsChoices`：不去／當天來回／1 晚／2 晚，再按一次取消；只選晚數未勾景點的郊外點也會列出）
+       - 其他問題（存在 `familytrip_extra`）：最想去的城市（`cityChoices` 六個按鈕，單選、再按一次取消）、總天數（說明「從台灣出發到回到台灣」，`daysChoices` 四個按鈕，單選、再按一次取消）、還有什麼想說的（多行文字框，輸入時立即儲存）
+    4. 送出按鈕與提示（兩頁都看得到，同一個按鈕）
+  - 送出條件為已選名字且至少勾一個景點或選一個晚數（其他問題不是必填）；送出時依 `data/form.json` 產生預填網址（`?usp=pp_url&<who>=<名字>&<places[placeId]>=<景點 name>&<nights[placeId]>=<選項文字>&<city>=<選項>&<days>=<選項>&<notes>=<文字>`，有填才放，全部 `encodeURIComponent`），提示文字為「會開啟 Google 表單，已經幫你填好。確認沒問題後按最下面的『提交』。」
 
 ## 4. 視覺（D31，比較稿 `prototypes/visual-comparison.html`）
 - 參考 TT 設計變數（兩層：色票／語意），風格獨立
