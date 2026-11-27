@@ -166,4 +166,56 @@ Google 表單已建好（Siou 的帳號，由 `tools/google-form/` 的 Apps Scri
 4. 檢查 `390px` 與 `1280px` 寬度下的郊外卡「想住幾晚」與想去列表版面，確認 Console 零錯誤。
 
 ## 回報
-（AG 填寫，照 AGENTS.md 格式）
+
+### 1. 做了什麼
+1. **讀取表單設定（`js/app.js`）**：
+   - 刪除 `js/app.js` 開頭寫死的 `FORM_CONFIG`，改在 `initApp()` 啟動時以 `fetch("data/form.json")` 載入表單設定（與 `fetch("data/places.json")` 並行）。
+   - 若 `data/form.json` 載入失敗，不會阻斷地圖與景點瀏覽，僅將 `formConfig` 設為 `null`；想去列表的送出按鈕會停用並顯示「表單準備中」。
+2. **「你的名字」改成三個單選按鈕（`js/app.js`、`css/style.css`）**：
+   - 想去列表的文字輸入框換成三個按鈕（`.choice-btn`），文字取自 `form.json` 的 `whoChoices`（`爸`／`媽`／`姊`），一次只能選一個。
+   - 選中的樣式（`.choice-btn.is-selected`）與〔這個想去〕「已加入」（`.btn-want-toggle.state-added`）完全一致（`--color-btn-added-bg` 底、`--color-btn-added-text` 字、`1px solid var(--color-border)` 邊框）。
+   - 存在 `localStorage` `familytrip_wishlist_name`；`getUserName()` 讀到不在 `whoChoices` 裡的值（舊版自由輸入的名字）時直接回傳 `""` 當作沒選。
+3. **郊外卡加「想住幾晚」（`js/app.js`、`css/style.css`）**：
+   - 僅 `place.type === "countryside"` 的卡片顯示「想住幾晚」區塊（`.nights-picker-box`），並照主線指示放在建議晚數標籤那一列（`.card-title-row`）的下方、簡介（`.card-summary`）的上方。
+   - 四個按鈕文字取自 `nightsChoices`（`不去`／`當天來回`／`1 晚`／`2 晚`），再按一次已選的按鈕即取消，存在 `localStorage` `familytrip_nights`（格式 `{ "<placeId>": "<選項文字>" }`）。
+   - 想去列表：在該郊外點的分組標題下顯示「想住幾晚：1 晚」（`.wishlist-group-nights`）；只選了晚數、沒勾景點的郊外點也會出現在列表中。
+4. **送出：產生預填網址與提示文字（`js/app.js`）**：
+   - 改寫 `buildPrefilledFormUrl(userName, selectedEntries, nightsMap)` 為 `<formUrl>?usp=pp_url&<who>=<名字>&<places[placeId]>=<景點 name>&<nights[placeId]>=<選項文字>`，每個值皆用 `encodeURIComponent`，景點名稱嚴格使用 `places.json` 的 `attraction.name`（不加 `★`、不用 `id`）。
+   - 可送出條件：已選名字，且至少勾了一個景點或選了一個晚數。
+   - 照主線指示，送出按鈕停用時 `#submit-hint` 顯示缺什麼（`請先選你是誰`、`還沒勾景點，也還沒選住幾晚`，兩個都缺就顯示 `請先選你是誰；還沒勾景點，也還沒選住幾晚。`）；可以送出時顯示指定提示文字：「會開啟 Google 表單，已經幫你勾好。最下面還有幾題（最想去的城市、天數、想說的話），填完按『提交』。」
+5. **更新規格（`docs/spec.md`）**：
+   - 更新 `docs/spec.md` 第 3 節「想去列表與 Google 表單預填」，納入名字三按鈕、郊外卡「想住幾晚」四按鈕與預填網址規則。
+
+### 2. 沒做什麼
+- 未修改 `data/form.json`、`data/places.json` 與 `index.html`。
+- 測試全程**未點擊** Google 表單的「提交」按鈕。
+
+### 3. 疑問
+- 無疑問。
+
+### 4. 每個完成條件怎麼驗證的（含截圖與網址長度）
+在本地啟動 HTTP 伺服器，於 `390×844` 與 `1280×800` 視窗實測並開啟真實 Google 表單驗證預填狀態（全程未按「提交」）：
+1. **完成條件 1（隨便勾幾個景點、選名字、選郊外晚數 → 開啟的表單上名字、景點、晚數都已選好）**：
+   - 在薩爾茲卡默古特湖區選「1 晚」（並測再按一次取消、再按一次選回）、瓦豪河谷只選「當天來回」（不勾景點），確認想去列表同時列出有勾景點的地點與「只選晚數、沒勾景點」的郊外點，分組標題下顯示「想住幾晚：1 晚」等。
+   - 選名字「媽」或「爸」後開啟預填表單，確認表單上「你是誰」、各場所勾選景點、各郊外點「想住幾晚」單選題皆已自動選好。
+   - 截圖：
+     - `docs/ag-cards/form-wishlist/01-countryside-nights-390.png`（390px 郊外卡「想住幾晚」位於建議晚數標籤列下方、簡介上方）
+     - `docs/ag-cards/form-wishlist/02-wishlist-nights-submit-390.png`（390px 想去列表分組標題下顯示「想住幾晚：1 晚」與送出按鈕及提示文字）
+2. **完成條件 2（特別測三個名字確實被勾到：`MQ 博物館區／利奧波德博物館`、`舊王宮（符騰堡邦立博物館）`、`泡溫泉`）**：
+   - 勾選維也納 `MQ 博物館區／利奧波德博物館`（含全形斜線）、斯徒加特 `舊王宮（符騰堡邦立博物館）`（含全形括號）、布達佩斯 `泡溫泉`（主題項目）並開啟 Google 表單，確認這三個核取方塊在 Google 表單上皆為 `aria-checked="true"` 已勾選狀態。
+   - 截圖：`docs/ag-cards/form-wishlist/04-form-checked-special-three.png`
+3. **完成條件 3（66 個景點全勾＋6 個晚數全選，表單仍能正常打開且全部勾好；回報網址長度）**：
+   - 將全部 12 個地點共 **66 個景點**全部加入想去列表，並將 6 個郊外點（薩爾茲卡默古特湖區、瓦豪河谷、黑森林、國王湖、庫倫洛夫、多瑙河灣）的「想住幾晚」全部選為「1 晚」、名字選「爸」。
+   - **預填網址總長度**：**`5229` 字元**（當 6 個郊外晚數皆選「1 晚」時為 `5229` 字元；若 6 個郊外晚數皆選四個字「當天來回」則為 `5265` 字元）。
+   - 在瀏覽器實際開啟該 5229 字元的預填網址，Google 表單正常載入（HTTP 200，無 400/414 錯誤），且表單上 **66 個景點核取方塊（66/66）＋ 1 題名字 ＋ 6 題郊外想住幾晚（共 7 題單選）全部正確勾選**。
+   - 截圖：`docs/ag-cards/form-wishlist/03-form-prefilled-who-and-all-66.png`
+4. **完成條件 4（不要按表單的「提交」）**：
+   - 全程只檢視與截圖預填畫面，未點擊 Google 表單的「提交」。
+5. **完成條件 5（舊的自由輸入名字不會造成錯誤；console 沒有錯誤；390px 與 1280px 都正常）**：
+   - `getUserName()` 會檢查 `localStorage` 的值是否在 `whoChoices`（`["爸", "媽", "姊"]`）內，不在裡面一律回傳 `""` 當作沒選；未選名字且未選景點／晚數時，`#submit-hint` 顯示 `請先選你是誰；還沒勾景點，也還沒選住幾晚。`，選了名字後顯示 `還沒勾景點，也還沒選住幾晚。`。
+   - `390×844` 與 `1280×800` 版面皆正常，瀏覽器 Console Error 數量為 **`0`**。
+6. **完成條件 6（截圖存到 `docs/ag-cards/form-wishlist/`）**：
+   - 已存 4 張截圖於 `docs/ag-cards/form-wishlist/`。
+
+### 5. 最可能出錯的地方
+- **表單選項文字與 `places.json` 的 `name` 必須一字不差**：Google 表單預填是靠選項文字完全比對（包含全形斜線 `／`、全形括號 `（）`、空白等）。目前 `MQ 博物館區／利奧波德博物館`、`舊王宮（符騰堡邦立博物館）`、`泡溫泉` 等全部 66 個景點都已實測核對一致；日後若修改 `places.json` 的景點 `name` 或 `nightsChoices`，需同步由主線重跑 `tools/google-form/` 更新 Google 表單選項，否則改名後的單一選項在表單上不會被預填勾起。
