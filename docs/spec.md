@@ -50,7 +50,11 @@ Siou 提供；交付方式之後定（目標：放進資料夾照規則命名即
 - 卡片位置：手機從下方滑出蓋半個畫面；電腦在側欄
 - 主題項目（D35）：`places.json` 標 `"theme": true`、沒有 `lat`/`lng`；沒有自己的座標，子項目是同類的幾個選擇；在列表照類別排，地圖只在點子項目時標點
 - 子項目（D34）：景點卡列出 `includes`；子項目不能單獨勾選；平常地圖不畫子項目的點，點了某個子項目才在地圖標出它（再點或關卡片就收起）
-- 想去列表存在瀏覽器（localStorage）；只有 Siou 從 Google 試算表看到全部人的選擇
+- 想去列表與 Google 表單預填（D19、D48）：
+  - 想去列表存在瀏覽器（localStorage：`familytrip_wishlist_items`、`familytrip_wishlist_name`、`familytrip_nights`）；只有 Siou 從 Google 試算表看到全部人的選擇
+  - 「你的名字」為三個單選按鈕（取自 `data/form.json` 的 `whoChoices`：爸／媽／姊），選中樣式與〔這個想去〕「已加入」一致
+  - 郊外卡（`type: "countryside"`）在建議晚數標籤下方有「想住幾晚」四個按鈕（取自 `nightsChoices`：不去／當天來回／1 晚／2 晚，再按一次取消）；想去列表於該郊外點分組標題下顯示已選晚數，只選晚數未勾景點的郊外點也會列出
+  - 送出條件為已選名字且至少勾一個景點或選一個晚數；送出時依 `data/form.json` 產生預填網址（`?usp=pp_url&<who>=<名字>&<places[placeId]>=<景點 name>&<nights[placeId]>=<選項文字>`），最想去的城市、總天數、想說的話由家人在表單上填寫
 
 ## 4. 視覺（D31，比較稿 `prototypes/visual-comparison.html`）
 - 參考 TT 設計變數（兩層：色票／語意），風格獨立
