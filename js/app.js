@@ -685,10 +685,17 @@ function getMobilePanelOcclusionHeight() {
   if (!isMobileViewport()) return 0;
   const panel = document.getElementById("panel");
   if (!panel || panel.classList.contains("is-closed")) return 0;
-  const measured = panel.offsetHeight;
-  if (measured > 0) return measured;
+  /* 若正處於高度 CSS transition 過渡中，直接依目標狀態 class 計算高度，確保地圖對齊精準 */
+  if (panel.classList.contains("is-peek")) {
+    return 60;
+  }
   const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-  return panel.classList.contains("is-full") ? Math.round(vh * 0.86) : Math.round(vh * 0.52);
+  if (panel.classList.contains("is-full")) {
+    return Math.round(vh * 0.86);
+  }
+  const measured = panel.offsetHeight;
+  if (measured > 70 && measured < Math.round(vh * 0.7)) return measured;
+  return Math.round(vh * 0.52);
 }
 
 function focusMapPoint(lat, lng, zoom) {
@@ -797,7 +804,12 @@ function buildPlaceMarkers() {
       zIndexOffset: zOffsetByType[place.type] || 200
     });
     marker.on("click", () => {
-      location.hash = `#/${place.id}`;
+      const targetHash = `#/${place.id}`;
+      if (window.location.hash === targetHash) {
+        handleRoute();
+      } else {
+        location.hash = targetHash;
+      }
     });
     marker.addTo(placeMarkersLayer);
   });
@@ -917,7 +929,12 @@ function renderAttractionMarkers(place, activeAttractionId = null) {
     });
 
     marker.on("click", () => {
-      location.hash = `#/${place.id}/${attr.id}`;
+      const targetHash = `#/${place.id}/${attr.id}`;
+      if (window.location.hash === targetHash) {
+        handleRoute();
+      } else {
+        location.hash = targetHash;
+      }
     });
     marker.addTo(attractionMarkersLayer);
   });
@@ -1061,11 +1078,21 @@ function setPanelNavigation(crumbs, upHref) {
   upBtn.setAttribute("href", upHref || "#/");
 }
 
+function setPanelPeekTitle(titleText) {
+  const titleEl = document.getElementById("panel-peek-title");
+  if (titleEl) {
+    titleEl.textContent = titleText || "";
+  }
+}
+
 function openPanel(full = false) {
   const panel = document.getElementById("panel");
   const layout = document.getElementById("app-layout");
-  panel.classList.remove("is-closed");
-  if (layout) layout.classList.add("has-open-panel");
+  panel.classList.remove("is-closed", "is-peek");
+  if (layout) {
+    layout.classList.add("has-open-panel");
+    layout.classList.remove("is-panel-peek");
+  }
   if (full) {
     panel.classList.add("is-full");
   } else {
@@ -1077,8 +1104,10 @@ function closePanelOnMobile() {
   const panel = document.getElementById("panel");
   const layout = document.getElementById("app-layout");
   panel.classList.add("is-closed");
-  panel.classList.remove("is-full");
-  if (layout) layout.classList.remove("has-open-panel");
+  panel.classList.remove("is-full", "is-peek");
+  if (layout) {
+    layout.classList.remove("has-open-panel", "is-panel-peek");
+  }
 }
 
 /* ==========================================================================
@@ -1086,6 +1115,7 @@ function closePanelOnMobile() {
    ========================================================================== */
 function renderOverviewPanel() {
   closePanelOnMobile();
+  setPanelPeekTitle("");
   setPanelNavigation([], "#/");
   const contentEl = document.getElementById("panel-content");
   contentEl.innerHTML = `
@@ -1097,6 +1127,7 @@ function renderOverviewPanel() {
 
 function renderAirportCard(place) {
   openPanel(false);
+  setPanelPeekTitle(place.name);
   setPanelNavigation(
     [
       { label: "全區", href: "#/" },
@@ -1143,6 +1174,7 @@ function renderAirportCard(place) {
 
 function renderPreparingCard(place) {
   openPanel(false);
+  setPanelPeekTitle(place.name);
   setPanelNavigation(
     [
       { label: "全區", href: "#/" },
@@ -1193,6 +1225,7 @@ function groupAttractionsByCategory(attractions) {
 
 function renderCityCard(place) {
   openPanel(false);
+  setPanelPeekTitle(place.name);
   setPanelNavigation(
     [
       { label: "全區", href: "#/" },
@@ -1330,6 +1363,7 @@ function renderCityCard(place) {
 
 function renderAttractionCard(place, attraction) {
   openPanel(false);
+  setPanelPeekTitle(`${attraction.important ? "★ " : ""}${attraction.name}`);
   setPanelNavigation(
     [
       { label: "全區", href: "#/" },
@@ -1599,6 +1633,7 @@ function renderWishlistPanel() {
 
   const isSpotsTab = wishlistActiveTab !== "extra";
   const countTotal = validEntries.length + countPositiveNights(nightsMap);
+  setPanelPeekTitle(`想去列表（${countTotal}）`);
   const contentEl = document.getElementById("panel-content");
   contentEl.innerHTML = `
     <div class="card-title-row">
@@ -1970,19 +2005,28 @@ function handleRoute() {
 }
 
 /* ==========================================================================
-   8. 手機卡片把手切換（半開／全開）與重新對齊
+   8. 手機卡片把手切換（收合 is-peek ／ 半開 ／ 全開 is-full）與重新對齊
    ========================================================================== */
 function setupPanelHandle() {
   const panel = document.getElementById("panel");
+  const layout = document.getElementById("app-layout");
+  const topBar = document.getElementById("panel-top-bar");
   const handle = document.getElementById("panel-handle");
+  const peekBtn = document.getElementById("btn-peek-map");
   if (!panel || !handle) return;
 
-  function toggleFullState(forceFull) {
+  function getPanelState() {
+    if (panel.classList.contains("is-peek")) return "peek";
+    if (panel.classList.contains("is-full")) return "full";
+    return "half";
+  }
+
+  function setPanelState(nextState) {
     if (panel.classList.contains("is-closed")) return;
-    if (typeof forceFull === "boolean") {
-      panel.classList.toggle("is-full", forceFull);
-    } else {
-      panel.classList.toggle("is-full");
+    panel.classList.toggle("is-peek", nextState === "peek");
+    panel.classList.toggle("is-full", nextState === "full");
+    if (layout) {
+      layout.classList.toggle("is-panel-peek", nextState === "peek");
     }
     /* 等待高度過渡完成後重新將目標對齊在卡片上方可視地圖中心 */
     setTimeout(() => {
@@ -1990,25 +2034,53 @@ function setupPanelHandle() {
     }, 240);
   }
 
+  /* 點把手／收合列：收合 → 半開；半開 → 全開；全開 → 半開 */
   handle.addEventListener("click", () => {
-    toggleFullState();
+    const cur = getPanelState();
+    if (cur === "peek") {
+      setPanelState("half");
+    } else if (cur === "half") {
+      setPanelState("full");
+    } else {
+      setPanelState("half");
+    }
   });
 
+  /* 半開和全開時，按「看地圖 ▾」直接收合 */
+  if (peekBtn) {
+    peekBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      setPanelState("peek");
+    });
+  }
+
+  const swipeTarget = topBar || handle;
   let touchStartY = null;
-  handle.addEventListener("touchstart", e => {
+  swipeTarget.addEventListener("touchstart", e => {
     if (e.touches && e.touches.length === 1) {
       touchStartY = e.touches[0].clientY;
     }
   }, { passive: true });
 
-  handle.addEventListener("touchend", e => {
+  swipeTarget.addEventListener("touchend", e => {
     if (touchStartY === null || !e.changedTouches || e.changedTouches.length === 0) return;
     const deltaY = e.changedTouches[0].clientY - touchStartY;
     touchStartY = null;
+    const cur = getPanelState();
     if (deltaY < -35) {
-      toggleFullState(true);
+      /* 往上滑：收合 → 半開 → 全開，一次一格 */
+      if (cur === "peek") {
+        setPanelState("half");
+      } else if (cur === "half") {
+        setPanelState("full");
+      }
     } else if (deltaY > 35) {
-      toggleFullState(false);
+      /* 往下滑：全開 → 半開 → 收合，一次一格 */
+      if (cur === "full") {
+        setPanelState("half");
+      } else if (cur === "half") {
+        setPanelState("peek");
+      }
     }
   }, { passive: true });
 }

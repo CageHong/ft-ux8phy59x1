@@ -22,9 +22,13 @@
     </main>
 
     <aside id="panel" class="info-panel is-closed" aria-live="polite">
-      <button type="button" id="panel-handle" class="panel-handle" aria-label="切換卡片高度">
-        <span class="panel-handle-bar"></span>
-      </button>
+      <div id="panel-top-bar" class="panel-top-bar">
+        <button type="button" id="panel-handle" class="panel-handle" aria-label="切換卡片高度">
+          <span class="panel-handle-bar"></span>
+          <span id="panel-peek-title" class="panel-peek-title"></span>
+        </button>
+        <button type="button" id="btn-peek-map" class="btn-peek-map" aria-label="收合卡片看地圖">看地圖 ▾</button>
+      </div>
       <div id="panel-nav" class="panel-nav" hidden>
         <nav id="breadcrumb" class="breadcrumb" aria-label="位置導覽"></nav>
         <a id="btn-up-level" href="#/" class="btn-up-level">← 上一層</a>
