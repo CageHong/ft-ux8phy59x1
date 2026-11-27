@@ -102,3 +102,4 @@
 
 ### 5. 最可能出錯的地方
 - **主題項目的 `guide` 與 `.theme-notice` 並存**：主題項目「汽車工廠參觀」（`#/stuttgart/factory-tours`）的 `guide` 第二段末尾寫了「選這項表示想去看工廠，去哪一家之後再決定。」，而景點卡對 `theme: true` 的項目原本就會在介紹下方渲染 `.theme-notice`（「選這項表示想做這件事，去哪一處之後再決定」），因此在「汽車工廠參觀」卡上這兩句意思相近的提醒會同時出現（見 `01b-factory-tours-guide-390.png`）。目前嚴格遵守「其他區塊順序不變」與「不改 `places.json`」，未更動 `.theme-notice` 顯示邏輯。
+- **補充（Siou 選定 trivia 樣式 B）**：已照指示刪掉 `.guide-trivia.style-a`，將樣式 B（左側細線 `border-left: 2.5px solid var(--color-marker-major); padding-left: var(--space-3);`）直接併入 `.guide-trivia`、拿掉 `style-*` class，並重拍布拉格城堡 390px 截圖覆蓋。

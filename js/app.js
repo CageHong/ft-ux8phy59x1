@@ -1088,7 +1088,7 @@ function renderDescriptionHtml(guide, fallbackText) {
         ? `<strong class="guide-trivia-label">${escapeHtml(trivia.label)}：</strong>`
         : "";
       const triviaHtml = trivia
-        ? `<div class="guide-trivia style-a">${triviaLabelHtml}<span>${escapeHtml(trivia.text)}</span></div>`
+        ? `<div class="guide-trivia">${triviaLabelHtml}<span>${escapeHtml(trivia.text)}</span></div>`
         : "";
       return `<div class="guide-block">${parasHtml}${triviaHtml}</div>`;
     }
