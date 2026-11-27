@@ -36,6 +36,7 @@
   /* 尺寸 */
   --sidebar-width: 23.75rem; /* 380px */
   --panel-peek-height: 3.75rem; /* 60px，手機卡片收合高度 */
+  --panel-full-top-reserve: 7.5rem; /* 120px，手機全開時頂部保留給縮放鈕與「全區」按鈕的高度 */
 
   /* B1 色票層 */
   --palette-bg-page: #f5f2ea;
@@ -421,7 +422,7 @@ body {
 }
 
 .info-panel.is-full {
-  height: 86dvh;
+  height: min(86dvh, calc(100dvh - var(--panel-full-top-reserve)));
 }
 
 .info-panel.is-peek {
@@ -675,6 +676,25 @@ body {
 .card-summary {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
+}
+
+/* 長介紹（guide，D51／D52）：段落字級與行高與 .card-summary 一致（不縮小） */
+.guide-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.guide-trivia {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  border-left: 2.5px solid var(--color-marker-major);
+  padding-left: var(--space-3);
+}
+
+.guide-trivia-label {
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 
 .photo-box {

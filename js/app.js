@@ -681,20 +681,35 @@ function isMobileViewport() {
   return window.innerWidth < 768;
 }
 
+function parseCssRemOrPx(varName, fallbackPx) {
+  const rootStyle = getComputedStyle(document.documentElement);
+  const raw = (rootStyle.getPropertyValue(varName) || "").trim();
+  if (!raw) return fallbackPx;
+  const num = parseFloat(raw);
+  if (!Number.isFinite(num)) return fallbackPx;
+  if (raw.endsWith("rem")) {
+    const rootFontSize = parseFloat(rootStyle.fontSize) || 16;
+    return Math.round(num * rootFontSize);
+  }
+  return Math.round(num);
+}
+
 function getMobilePanelOcclusionHeight() {
   if (!isMobileViewport()) return 0;
   const panel = document.getElementById("panel");
   if (!panel || panel.classList.contains("is-closed")) return 0;
-  /* 若正處於高度 CSS transition 過渡中，直接依目標狀態 class 計算高度，確保地圖對齊精準 */
+  /* 若正處於高度 CSS transition 過渡中，直接依目標狀態 class 與 CSS 變數計算高度，確保地圖對齊精準 */
+  const peekPx = parseCssRemOrPx("--panel-peek-height", 60);
   if (panel.classList.contains("is-peek")) {
-    return 60;
+    return peekPx;
   }
   const vh = window.innerHeight || document.documentElement.clientHeight || 800;
   if (panel.classList.contains("is-full")) {
-    return Math.round(vh * 0.86);
+    const reservePx = parseCssRemOrPx("--panel-full-top-reserve", 120);
+    return Math.min(Math.round(vh * 0.86), Math.max(peekPx, vh - reservePx));
   }
   const measured = panel.offsetHeight;
-  if (measured > 70 && measured < Math.round(vh * 0.7)) return measured;
+  if (measured > peekPx + 10 && measured < Math.round(vh * 0.7)) return measured;
   return Math.round(vh * 0.52);
 }
 
@@ -1056,6 +1071,34 @@ function renderPhotoHtml(photoUrl, altText) {
   `;
 }
 
+function renderDescriptionHtml(guide, fallbackText) {
+  if (guide && typeof guide === "object") {
+    const paragraphs = Array.isArray(guide.paragraphs)
+      ? guide.paragraphs.filter(p => typeof p === "string" && p.trim() !== "")
+      : [];
+    const trivia = guide.trivia && typeof guide.trivia === "object" && guide.trivia.text
+      ? guide.trivia
+      : null;
+
+    if (paragraphs.length > 0 || trivia) {
+      const parasHtml = paragraphs
+        .map(p => `<p class="card-summary">${escapeHtml(p)}</p>`)
+        .join("");
+      const triviaLabelHtml = trivia && trivia.label
+        ? `<strong class="guide-trivia-label">${escapeHtml(trivia.label)}：</strong>`
+        : "";
+      const triviaHtml = trivia
+        ? `<div class="guide-trivia">${triviaLabelHtml}<span>${escapeHtml(trivia.text)}</span></div>`
+        : "";
+      return `<div class="guide-block">${parasHtml}${triviaHtml}</div>`;
+    }
+  }
+  if (fallbackText) {
+    return `<p class="card-summary">${escapeHtml(fallbackText)}</p>`;
+  }
+  return "";
+}
+
 function setPanelNavigation(crumbs, upHref) {
   const navEl = document.getElementById("panel-nav");
   const breadcrumbEl = document.getElementById("breadcrumb");
@@ -1326,7 +1369,7 @@ function renderCityCard(place) {
       ${tagsHtml}
     </div>
     ${nightsPickerHtml}
-    ${place.summary ? `<p class="card-summary">${escapeHtml(place.summary)}</p>` : ""}
+    ${renderDescriptionHtml(place.guide, place.summary)}
     ${renderPhotoHtml(place.photo, place.name)}
     ${transportHtml}
     <button type="button" id="btn-expand-attractions" class="btn-expand-attractions">
@@ -1444,7 +1487,7 @@ function renderAttractionCard(place, attraction) {
       <h1 class="card-title">${starHtml}${escapeHtml(attraction.name)}${localHtml}</h1>
       ${themeTagHtml}
     </div>
-    ${attraction.intro ? `<p class="card-summary">${escapeHtml(attraction.intro)}</p>` : ""}
+    ${renderDescriptionHtml(attraction.guide, attraction.intro)}
     ${themeNoticeHtml}
     ${includesHtml}
     <div class="detail-table">
